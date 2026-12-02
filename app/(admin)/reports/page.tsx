@@ -5,7 +5,6 @@ import {
   Banknote,
   CalendarClock,
   Coins,
-  LineChart,
   Percent,
   ReceiptText,
   ShoppingBag,
@@ -30,7 +29,7 @@ import { TopCustomersTable } from "@/features/reports/components/top-customers-t
 import { TrendChart } from "@/features/reports/components/trend-chart";
 import { requirePermission } from "@/lib/auth/require-permission";
 import { startOfJalaliYear, toIsoDate } from "@/lib/date/range";
-import { formatNumber, formatPercent, toPersianDigits } from "@/lib/format/number";
+import { formatNumber, toPersianDigits } from "@/lib/format/number";
 import type {
   ReportInvoiceFilterStatus,
   ReportInvoiceSort,
@@ -174,19 +173,19 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
             tone="brand"
           />
           <KpiCard
-            label="بهرهٔ اقساط"
+            label="سود خالص"
             value={formatNumber(sales.interest)}
             unit="تومان"
-            hint="جمع بهرهٔ اقساط این فاکتورها"
+            hint="جمع سود اقساط این فاکتورها"
             icon={<Percent className="size-4" aria-hidden="true" />}
             delta={change(sales.interest, previous.interest)}
             tone="info"
           />
           <KpiCard
-            label="میانگین مبلغ فاکتور"
-            value={formatNumber(Math.round(sales.averageInvoice))}
+            label="مبلغ خالص"
+            value={formatNumber(sales.netAmount)}
             unit="تومان"
-            hint={`${toPersianDigits(sales.customerCount)} مشتری`}
+            hint={`${toPersianDigits(sales.invoiceCount)} فاکتور`}
             icon={<ReceiptText className="size-4" aria-hidden="true" />}
             tone="neutral"
           />
@@ -214,18 +213,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
             hint={`${toPersianDigits(collections.paidCount)} قسط`}
             icon={<Wallet className="size-4" aria-hidden="true" />}
             delta={change(collections.totalCollected, previous.totalCollected)}
-            tone="success"
-          />
-          <KpiCard
-            label="درصد پرداخت اقساط"
-            value={formatPercent(collections.collectionRate)}
-            hint="از اقساط فاکتورهای این بازه"
-            icon={<LineChart className="size-4" aria-hidden="true" />}
-            delta={
-              previous.collectionRate === null
-                ? null
-                : collections.collectionRate - previous.collectionRate
-            }
             tone="success"
           />
           <KpiCard

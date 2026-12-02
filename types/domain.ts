@@ -423,7 +423,8 @@ export type ReportSales = {
   financedPrincipal: number;
   interest: number;
   contractValue: number;
-  averageInvoice: number;
+  /** Sales net of interest: `grossSales - interest`, summed over the range. */
+  netAmount: number;
 };
 
 /** Cash collected in the period, filtered by `installment.paidAt`. */
