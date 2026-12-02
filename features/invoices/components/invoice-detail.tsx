@@ -1,13 +1,13 @@
 import { ImageOff, Package, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { routes } from "@/config/routes";
 import { InstallmentsTable } from "@/features/installments/components/installments-table";
 import { fileSrc } from "@/lib/files/url";
 import { formatJalaliDate } from "@/lib/format/date";
 import { formatNumber, toPersianDigits } from "@/lib/format/number";
 import type { Installment, Invoice } from "@/types/domain";
-import { PublicInvoiceLink } from "./public-invoice-link";
+import { DownloadInvoicePdfButton } from "./download-invoice-pdf-button";
+import { ResendInvoiceSmsButton } from "./resend-invoice-sms-button";
 
 function totalOf(invoice: Invoice): number {
   if (typeof invoice.totalAmount === "number") return invoice.totalAmount;
@@ -53,6 +53,7 @@ function toInstallments(invoice: Invoice): Installment[] {
     dueDateJalaly: installment.dueDateJalaly,
     paidAt: installment.paidAt ?? null,
     paymentReceipt: installment.paymentReceipt ?? null,
+    paymentDescription: installment.paymentDescription ?? null,
     waivedLateDays: installment.waivedLateDays ?? null,
     daysOverdue: installment.daysOverdue,
     latePenalty: installment.latePenalty,
@@ -63,9 +64,13 @@ function toInstallments(invoice: Invoice): Installment[] {
 export function InvoiceDetail({
   invoice,
   canPay,
+  canView,
+  canResend,
 }: {
   invoice: Invoice;
   canPay: boolean;
+  canView: boolean;
+  canResend: boolean;
 }) {
   const user = typeof invoice.user === "object" ? invoice.user : null;
   const products = invoice.products ?? [];
@@ -75,9 +80,13 @@ export function InvoiceDetail({
 
   return (
     <div className="flex flex-col gap-6">
-      {invoice.publicToken ? (
-        <PublicInvoiceLink path={routes.invoices.public(invoice.publicToken)} />
-      ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <DownloadInvoicePdfButton invoiceId={invoice._id} invoiceName={invoice.name} />
+
+        {canResend ? (
+          <ResendInvoiceSmsButton invoiceId={invoice._id} invoiceName={invoice.name} />
+        ) : null}
+      </div>
 
       <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -246,6 +255,7 @@ export function InvoiceDetail({
           <InstallmentsTable
             installments={toInstallments(invoice)}
             canPay={canPay}
+            canView={canView}
             emptyMessage="برای این فاکتور قسطی ساخته نشده است."
           />
         </div>

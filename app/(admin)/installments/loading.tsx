@@ -1,6 +1,6 @@
 /**
- * Matches the installments page: a title row, a filter card and a grid of
- * installment cards, so the real content does not shift when the data lands.
+ * Matches the installments page: a title row, a filter card and the installment
+ * table, so the real content does not shift when the data lands.
  *
  * This boundary lives on the page segment itself. A boundary up in the layout
  * does not cover client navigations between sibling pages, and without one the
@@ -8,7 +8,8 @@
  */
 
 const FILTERS = [0, 1, 2, 3] as const;
-const CARDS = [0, 1, 2, 3, 4, 5] as const;
+const COLUMNS = [0, 1, 2, 3, 4, 5, 6] as const;
+const ROWS = [0, 1, 2, 3, 4, 5] as const;
 
 export default function InstallmentsLoading() {
   return (
@@ -28,18 +29,28 @@ export default function InstallmentsLoading() {
           ))}
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {CARDS.map((card) => (
-            <div
-              key={card}
-              className="flex h-56 flex-col gap-3 rounded-field border border-line bg-surface p-4"
-            >
-              <div className="h-4 w-1/3 rounded-full bg-surface-muted" />
-              <div className="h-8 w-2/3 rounded-full bg-surface-muted" />
-              <div className="h-5 w-full rounded-field bg-surface-sunken" />
-              <div className="mt-auto h-9 w-full rounded-field bg-surface-sunken" />
+        <div className="mt-5 overflow-x-auto">
+          <div className="min-w-[80rem]">
+            <div className="flex gap-4 pb-3">
+              {COLUMNS.map((column) => (
+                <div key={column} className="h-3 flex-1 rounded-full bg-surface-muted" />
+              ))}
             </div>
-          ))}
+
+            {ROWS.map((row) => (
+              <div
+                key={row}
+                className="flex items-center gap-4 border-t border-line py-3"
+              >
+                {COLUMNS.map((column) => (
+                  <div
+                    key={column}
+                    className="h-4 flex-1 rounded-full bg-surface-sunken"
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

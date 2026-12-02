@@ -53,6 +53,8 @@ export default async function InvoicePage({ params }: PageProps<"/invoices/[id]"
       <InvoiceDetail
         invoice={invoice}
         canPay={can(session.permissions, "installment:pay")}
+        canView={can(session.permissions, "installment:read")}
+        canResend={can(session.permissions, "invoice:resend")}
       />
     </div>
   );

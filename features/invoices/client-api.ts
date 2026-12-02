@@ -1,7 +1,7 @@
 import { bffEndpoints } from "@/config/api-endpoints";
 import { messages } from "@/config/messages";
 import type { ActionResult } from "@/types/result";
-import type { Invoice } from "@/types/domain";
+import type { Invoice, ResendInvoiceSmsResult } from "@/types/domain";
 import type { CreateInvoiceInput } from "./schemas";
 
 async function request<T>(path: string, init: RequestInit): Promise<ActionResult<T>> {
@@ -34,5 +34,10 @@ export const invoicesApi = {
     request<Invoice>(bffEndpoints.invoices.create, {
       method: "POST",
       body: JSON.stringify(input),
+    }),
+
+  resendSms: (id: string) =>
+    request<ResendInvoiceSmsResult>(bffEndpoints.invoices.resendSms(id), {
+      method: "POST",
     }),
 };

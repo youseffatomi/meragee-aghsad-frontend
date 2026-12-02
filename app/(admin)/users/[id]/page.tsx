@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { PageTitle } from "@/components/layout/page-title";
-import { can } from "@/config/permissions";
+import { can, isStaffRole } from "@/config/permissions";
 import { routes } from "@/config/routes";
 import { getUserWithInvoices } from "@/features/users/api";
 import { DeleteUserButton } from "@/features/users/components/delete-user-button";
@@ -28,7 +28,7 @@ function positivePage(value: string): number {
 export async function generateMetadata({ params }: PageProps<"/users/[id]">) {
   const { id } = await params;
 
-  return { title: OBJECT_ID.test(id) ? "پروفایل کاربر" : "کاربر یافت نشد" };
+  return { title: OBJECT_ID.test(id) ? "پروفایل" : "پروفایل یافت نشد" };
 }
 
 export default async function UserPage({
@@ -54,6 +54,11 @@ export default async function UserPage({
 
   const fullName = `${data.name} ${data.lastName}`.trim();
 
+  // The profile is shared by both lists, so the way back depends on the role.
+  const isStaff = isStaffRole(data.role);
+  const backHref = isStaff ? routes.staff.list : routes.users.list;
+  const backLabel = isStaff ? "بازگشت به مدیران" : "بازگشت به مشتریان";
+
   const hrefForInvoicePage = (page: number) =>
     page > 1 ? `${routes.users.one(id)}?invoicePage=${page}` : routes.users.one(id);
 
@@ -62,16 +67,16 @@ export default async function UserPage({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-2">
           <Link
-            href={routes.users.list}
+            href={backHref}
             className="inline-flex w-fit items-center gap-1.5 text-xs text-ink-muted transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:outline-none"
           >
             <ArrowRight className="size-3.5" aria-hidden="true" />
-            بازگشت به کاربران
+            {backLabel}
           </Link>
 
           <PageTitle
-            title={fullName || "کاربر"}
-            description="مشاهده و ویرایش اطلاعات، مدارک هویتی و فاکتورهای کاربر."
+            title={fullName || "پروفایل"}
+            description="مشاهده و ویرایش اطلاعات، مدارک هویتی و فاکتورهای این حساب."
           />
         </div>
 
@@ -79,7 +84,7 @@ export default async function UserPage({
           <DeleteUserButton
             userId={data._id}
             userName={fullName}
-            redirectTo={routes.users.list}
+            redirectTo={backHref}
             variant="button"
           />
         ) : null}

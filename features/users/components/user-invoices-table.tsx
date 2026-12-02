@@ -35,8 +35,8 @@ export function UserInvoicesTable({
           <h2 className="text-sm font-bold text-ink">فاکتورها</h2>
           <p className="mt-1 text-xs text-ink-muted">
             {meta.totalDocs > 0
-              ? `${toPersianDigits(meta.totalDocs)} فاکتور برای این کاربر ثبت شده است.`
-              : "برای این کاربر فاکتوری ثبت نشده است."}
+              ? `${toPersianDigits(meta.totalDocs)} فاکتور برای این مشتری ثبت شده است.`
+              : "برای این مشتری فاکتوری ثبت نشده است."}
           </p>
         </div>
       </header>
@@ -46,7 +46,7 @@ export function UserInvoicesTable({
           className="mt-4"
           icon={<ReceiptText className="size-5" aria-hidden="true" />}
           title="فاکتوری ثبت نشده"
-          description="پس از ثبت فاکتور برای این کاربر، در همین بخش نمایش داده می‌شود."
+          description="پس از ثبت فاکتور برای این مشتری، در همین بخش نمایش داده می‌شود."
         />
       ) : (
         <>

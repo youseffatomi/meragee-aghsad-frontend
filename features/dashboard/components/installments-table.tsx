@@ -122,7 +122,7 @@ export function InstallmentsTable({
                   <th
                     key={column}
                     scope="col"
-                    className="pb-3 text-start font-medium whitespace-nowrap"
+                    className="pb-3 text-center font-medium whitespace-nowrap"
                   >
                     {COLUMNS[column].header}
                   </th>

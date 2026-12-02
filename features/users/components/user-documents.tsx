@@ -56,7 +56,7 @@ export function UserDocuments({ documents }: { documents: User["identityDocument
           className="mt-4"
           icon={<FileImage className="size-5" aria-hidden="true" />}
           title="مدرکی ثبت نشده"
-          description="برای این کاربر هیچ تصویری از مدارک هویتی ذخیره نشده است."
+          description="برای این مشتری هیچ تصویری از مدارک هویتی ذخیره نشده است."
         />
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-3">

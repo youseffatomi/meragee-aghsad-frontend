@@ -187,7 +187,7 @@ export function UserProfile({ user, canUpdate }: { user: User; canUpdate: boolea
       unique.state.nationalId.status === "taken" &&
       unique.state.nationalId.value === digitsOnly(draft.nationalId)
     ) {
-      setFormError("کد ملی واردشده قبلاً برای کاربر دیگری ثبت شده است.");
+      setFormError("کد ملی واردشده قبلاً برای مشتری دیگری ثبت شده است.");
       return;
     }
 
@@ -195,7 +195,7 @@ export function UserProfile({ user, canUpdate }: { user: User; canUpdate: boolea
       unique.state.phone.status === "taken" &&
       unique.state.phone.value === digitsOnly(draft.primaryPhone)
     ) {
-      setFormError("شماره تماس واردشده قبلاً برای کاربر دیگری ثبت شده است.");
+      setFormError("شماره تماس واردشده قبلاً برای مشتری دیگری ثبت شده است.");
       return;
     }
 
@@ -288,7 +288,7 @@ export function UserProfile({ user, canUpdate }: { user: User; canUpdate: boolea
     setErrors({});
     unique.reset("nationalId");
     unique.reset("phone");
-    toast.success("تغییرات کاربر ذخیره شد.");
+    toast.success("تغییرات مشتری ذخیره شد.");
   }
 
   const textInput = (key: FieldKey, label: string) => {
@@ -350,7 +350,7 @@ export function UserProfile({ user, canUpdate }: { user: User; canUpdate: boolea
     <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div>
-          <h2 className="text-sm font-bold text-ink">اطلاعات کاربر</h2>
+          <h2 className="text-sm font-bold text-ink">اطلاعات مشتری</h2>
           <p className="mt-1 text-xs text-ink-muted">
             برای ویرایش هر مقدار، روی آیکن مداد کنار آن بزنید.
           </p>

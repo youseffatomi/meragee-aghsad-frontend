@@ -14,6 +14,7 @@ import { routes } from "./routes";
 export type NavIconName =
   | "home"
   | "users"
+  | "user"
   | "user-plus"
   | "receipt"
   | "file-plus"
@@ -37,18 +38,22 @@ export const navigation: readonly NavigationItem[] = [
     permission: "dashboard:view",
   },
   {
-    label: "کاربران",
-    href: routes.users.list,
+    label: "مدیران",
+    href: routes.staff.list,
     icon: "users",
     permission: "users:read",
-    children: [
-      {
-        label: "اضافه کردن کاربر",
-        href: routes.users.create,
-        icon: "user-plus",
-        permission: "users:create",
-      },
-    ],
+  },
+  {
+    label: "مشتریان",
+    href: routes.users.list,
+    icon: "user",
+    permission: "users:read",
+  },
+  {
+    label: "ساخت حساب کاربری",
+    href: routes.accounts.create,
+    icon: "user-plus",
+    permission: "users:create",
   },
   {
     label: "فاکتورها",
@@ -97,14 +102,23 @@ export function visibleNavigation(
 }
 
 /**
- * Where to send a user right after login. A SELLER has no dashboard access, so
- * they land on the first thing they can actually open.
+ * Where to send a user right after login.
  *
- * An account granted nothing lands on the "no access" page rather than on the
- * dashboard, which it would only be bounced away from again.
+ * The dashboard wins when the account can open it. Staff without dashboard
+ * access (SELLER, ACCOUNTANT) go straight to the invoice list, the one screen
+ * every staff role can use. Only an account that can open neither falls back to
+ * its own first menu entry, which keeps the "no access" page reachable for an
+ * account granted nothing at all.
  */
+const LANDING_ORDER: readonly string[] = [routes.dashboard, routes.invoices.list];
+
 export function landingPathFor(permissions: ReadonlySet<Permission>): string {
-  return visibleNavigation(permissions)[0]?.href ?? routes.noAccess;
+  const visible = visibleNavigation(permissions);
+  const preferred = LANDING_ORDER.find((href) =>
+    visible.some((item) => item.href === href),
+  );
+
+  return preferred ?? visible[0]?.href ?? routes.noAccess;
 }
 
 /** True when `href` is the current page or one of its descendants. */

@@ -109,42 +109,44 @@ Validation example (400):
 
 `Access` lists the roles allowed; `any` = any authenticated user. Everything except the three `Auth` routes needs `Authorization: Bearer <token>`. A `200` always uses the success envelope; the payload under `data` is noted in parentheses.
 
-| Method | Path                             | Access                          | Request                                                             | Responses                                                       |
-| ------ | -------------------------------- | ------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------- |
-| POST   | `/auth/login/send-otp`           | public                          | `{ phoneNumber }` (≥10)                                             | 200 (`null`); 400; 401 `INVALID_CREDENTIALS`; 429; 500          |
-| POST   | `/auth/login/verify-otp`         | public                          | `{ phoneNumber (≥10), otp (4) }`                                    | 200 (`AuthTokens`); 400 `ERROR_OTP_INVALID`; 500                |
-| POST   | `/auth/refresh`                  | public                          | `{ refreshToken }`                                                  | 200 (`AuthTokens`); 400 `ERROR_TOKEN_REQUIRED`; 404; 500        |
-| GET    | `/users/find/all`                | SUPER_ADMIN, SELLER             | —                                                                   | 200 (`User[]`); 401; 403; 500                                   |
-| GET    | `/users/find/me`                 | any                             | —                                                                   | 200 (`User`); 401; 404 `USER_NOT_FOUND`; 500                    |
-| GET    | `/users/find/one/{id}`           | SUPER_ADMIN, SELLER             | path `id`                                                           | 200 (`User`); 401; 403; 404 `USER_NOT_FOUND`; 500               |
-| POST   | `/users/create`                  | SUPER_ADMIN                     | `UserInput`                                                         | 200 (`User`); 400; 401; 403; 500                                |
-| PUT    | `/users/update/{id}`             | SUPER_ADMIN                     | path `id`; `UserInput`                                              | 200 (`User`); 400; 401; 403; 500                                |
-| DELETE | `/users/remove/{id}`             | SUPER_ADMIN                     | path `id`                                                           | 200 (`null`); 401; 403; 404 `USER_NOT_FOUND`; 500               |
-| GET    | `/users/roles`                   | any                             | —                                                                   | 200 (`Roles`); 401; 500                                         |
-| POST   | `/users/check-phone-unique`      | SUPER_ADMIN                     | `{ phoneNumber, excludeUserId? }`                                   | 200 (`{ exitingPhone }`); 400; 401; 403; 500                    |
-| POST   | `/users/check-nationalid-unique` | SUPER_ADMIN                     | `{ nationalId (10), excludeUserId? }`                               | 200 (`{ exitingNationalId }`); 400; 401; 403; 500               |
-| GET    | `/users/search`                  | SUPER_ADMIN, SELLER             | query `search?`, `page?`, `limit?` (name/lastName/nationalId/phone) | 200 (`{ result: User[], meta }`); 400; 401; 403; 500            |
-| POST   | `/invoice`                       | SUPER_ADMIN                     | `InvoiceInput`                                                      | 200 (`Invoice`); 400; 401; 403; 500                             |
-| GET    | `/invoice/find/one/{invoiceId}`  | SUPER_ADMIN                     | path `invoiceId`                                                    | 200 (`Invoice`, populated); 400; 401; 403; 404 `NOT_FOUND`; 500 |
-| GET    | `/invoice/search`                | SUPER_ADMIN                     | query `search*`, `limit*`, `page*`, `fromDate?`, `toDate?`          | 200 (`{ result: Invoice[], meta }`); 400; 401; 403; 500         |
-| GET    | `/public/invoice/{token}`        | public                          | path `token` (20–100 chars, `[A-Za-z0-9_-]`)                        | 200 (`PublicInvoice`, censored); 400; 404 `NOT_FOUND`; 500      |
-| GET    | `/installments/search`           | SUPER_ADMIN                     | query `limit*`, `page*`, `fromDate?`, `toDate?`, `status?`, `user?` | 200 (`{ result: Installment[], meta }`); 400; 401; 403; 500     |
-| POST   | `/installments/paid`             | SUPER_ADMIN                     | `{ installmentId, paymentReceipt }`                                 | 200 (`InstallmentPaymentResult`); 400; 401; 403; 500            |
-| GET    | `/products/search`               | SUPER_ADMIN, SELLER, ACCOUNTANT | query `search?`, `page?`, `limit?` (name prefix / partial IMEI)     | 200 (`{ result: Product[], meta }`); 400; 401; 403; 500         |
-| POST   | `/file/send`                     | SUPER_ADMIN                     | multipart `file`                                                    | 200 (`{ filePath }`); 400; 401; 403                             |
-| POST   | `/file/delete`                   | SUPER_ADMIN                     | `{ filename }`                                                      | 200 (`null`); 400; 401; 403                                     |
+| Method | Path                              | Access                          | Request                                                             | Responses                                                          |
+| ------ | --------------------------------- | ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| POST   | `/auth/login/send-otp`            | public                          | `{ phoneNumber }` (≥10)                                             | 200 (`null`); 400; 401 `INVALID_CREDENTIALS`; 429; 500             |
+| POST   | `/auth/login/verify-otp`          | public                          | `{ phoneNumber (≥10), otp (4) }`                                    | 200 (`AuthTokens`); 400 `ERROR_OTP_INVALID`; 500                   |
+| POST   | `/auth/refresh`                   | public                          | `{ refreshToken }`                                                  | 200 (`AuthTokens`); 400 `ERROR_TOKEN_REQUIRED`; 404; 500           |
+| GET    | `/users/find/me`                  | any                             | —                                                                   | 200 (`User`); 401; 404 `USER_NOT_FOUND`; 500                       |
+| GET    | `/users/find/one/{id}`            | SUPER_ADMIN, SELLER             | path `id`                                                           | 200 (`User`); 401; 403; 404 `USER_NOT_FOUND`; 500                  |
+| POST   | `/users/create`                   | SUPER_ADMIN                     | `UserInput`                                                         | 200 (`User`); 400; 401; 403; 500                                   |
+| PUT    | `/users/update/{id}`              | SUPER_ADMIN                     | path `id`; `UserInput`                                              | 200 (`User`); 400; 401; 403; 500                                   |
+| DELETE | `/users/remove/{id}`              | SUPER_ADMIN                     | path `id`                                                           | 200 (`null`); 401; 403; 404 `USER_NOT_FOUND`; 500                  |
+| GET    | `/users/roles`                    | any                             | —                                                                   | 200 (`Roles`); 401; 500                                            |
+| POST   | `/users/check-phone-unique`       | SUPER_ADMIN                     | `{ phoneNumber, excludeUserId? }`                                   | 200 (`{ exitingPhone }`); 400; 401; 403; 500                       |
+| POST   | `/users/check-nationalid-unique`  | SUPER_ADMIN                     | `{ nationalId (10), excludeUserId? }`                               | 200 (`{ exitingNationalId }`); 400; 401; 403; 500                  |
+| GET    | `/users/search`                   | SUPER_ADMIN, SELLER             | query `search?`, `page?`, `limit?`, `role?` (`user` \| `staff`)     | 200 (`{ result: User[], meta }`); 400; 401; 403; 500               |
+| POST   | `/invoice`                        | SUPER_ADMIN                     | `InvoiceInput`                                                      | 200 (`Invoice`); 400; 401; 403; 500                                |
+| GET    | `/invoice/find/one/{invoiceId}`   | SUPER_ADMIN, SELLER, ACCOUNTANT | path `invoiceId`                                                    | 200 (`Invoice`, populated); 400; 401; 403; 404 `NOT_FOUND`; 500    |
+| GET    | `/invoice/search`                 | SUPER_ADMIN, SELLER, ACCOUNTANT | query `search*`, `limit*`, `page*`, `fromDate?`, `toDate?`          | 200 (`{ result: Invoice[], meta }`); 400; 401; 403; 500            |
+| POST   | `/invoice/{invoiceId}/resend-sms` | SUPER_ADMIN, SELLER             | path `invoiceId`                                                    | 200 (`{ invoiceId, invoiceName, phone }`); 400; 401; 403; 404; 500 |
+| GET    | `/invoice/{invoiceId}/pdf`        | SUPER_ADMIN, SELLER, ACCOUNTANT | path `invoiceId`                                                    | 200 (`application/pdf` binary); 400; 401; 403; 404; 500            |
+| GET    | `/public/invoice/{token}`         | public                          | path `token` (20–100 chars, `[A-Za-z0-9_-]`)                        | 200 (`PublicInvoice`, censored); 400; 404 `NOT_FOUND`; 500         |
+| GET    | `/installments/search`            | SUPER_ADMIN                     | query `limit*`, `page*`, `fromDate?`, `toDate?`, `status?`, `user?` | 200 (`{ result: Installment[], meta }`); 400; 401; 403; 500        |
+| POST   | `/installments/paid`              | SUPER_ADMIN                     | `{ installmentId, paymentReceipt }`                                 | 200 (`InstallmentPaymentResult`); 400; 401; 403; 500               |
+| GET    | `/products/search`                | SUPER_ADMIN, SELLER, ACCOUNTANT | query `search?`, `page?`, `limit?` (name prefix / partial IMEI)     | 200 (`{ result: Product[], meta }`); 400; 401; 403; 500            |
+| POST   | `/file/send`                      | SUPER_ADMIN                     | multipart `file`                                                    | 200 (`{ filePath }`); 400; 401; 403                                |
+| POST   | `/file/delete`                    | SUPER_ADMIN                     | `{ filename }`                                                      | 200 (`null`); 400; 401; 403                                        |
 
 `*` = required.
 
 ### Search & filter semantics
 
+- `/users/search` — `search` matches name, last name, national ID and phone by prefix, one term per word, AND across terms. `role` ∈ `user` | `staff`: `user` returns only `USER` accounts, `staff` only `SUPER_ADMIN`/`SELLER`/`ACCOUNTANT`; `meta` is computed **after** that filter. The panel always sends one — `user` for the customer list (`/users`), `staff` for the manager list (`/staff`) — and the invoice/installment customer picker sends `user`.
 - `/invoice/search` — required `search`, `limit`, `page`. `search` matches user name/lastName/nationalId/phone OR product details. `fromDate`/`toDate` filter the invoice `start_date`.
 - `/installments/search` — required `limit`, `page`. `status` ∈ `all` | `paid` | `overdue` | `pending` (default `all`); `fromDate`/`toDate` filter the due date; **when `status=overdue`, `fromDate`/`toDate` are ignored**; `user` filters by user ObjectId.
 - The `fromDate`/`toDate` filter params are **Gregorian** `YYYY-MM-DD` — unlike `InvoiceInput.start_date`, which is a Jalali string.
 
 ### Behaviors & gotchas
 
-- `SUPER_ADMIN` reaches every route and `SELLER` reaches users plus products; `ACCOUNTANT` can only read products. `USER` is a customer account: it is rejected at login and only opens the public invoice link.
+- `SUPER_ADMIN` reaches every route. `SELLER` reaches users, products, invoice reads, and resend-sms. `ACCOUNTANT` can read products, reports, and invoices. `USER` is a customer account: it is rejected at login and only opens the public invoice link.
 - `send-otp` only works for a phone number **already registered** (otherwise 401 `INVALID_CREDENTIALS`); OTP sending is rate limited (429).
 - `installments/paid` only succeeds when the installment is `status=pending` **and** `paymentReceipt=null`; it sets `paidAt` and moves the receipt file from `uploads/temp` to the main uploads folder.
 - `file/send`: the multipart field must be named exactly `file`; only `image/jpeg`, `image/png`, `image/webp`; max 5 MB. Validation failures carry a string `errorDetails` (no file / too large / invalid format).
@@ -241,22 +243,25 @@ adds the component, so the inventory never drifts from the tree.
 | ------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
 | `CreateInvoiceWizard`     | `features/invoices/components/create-invoice-wizard.tsx`     | Five-step invoice flow: customer, terms, products, pledges, review. |
 | `CustomerPicker`          | `features/invoices/components/customer-picker.tsx`           | Debounced customer lookup by name, national ID or phone.            |
+| `DownloadInvoicePdfButton`| `features/invoices/components/download-invoice-pdf-button.tsx`| Downloads the invoice PDF through the BFF.                         |
 | `InvoiceDetail`           | `features/invoices/components/invoice-detail.tsx`            | Invoice summary, products, pledges and its installments.            |
 | `InvoiceFilters`          | `features/invoices/components/invoice-filters.tsx`           | Search, Jalali date range and preset filters for the invoice list.  |
 | `InvoicesTable`           | `features/invoices/components/invoices-table.tsx`            | Invoice rows with customer, totals and installment status.          |
 | `PublicInvoiceDetail`     | `features/invoices/components/public-invoice-detail.tsx`     | Read-only, censored invoice view for the public link.               |
-| `PublicInvoiceLink`       | `features/invoices/components/public-invoice-link.tsx`       | Copyable public invoice URL shown on the admin detail page.         |
 | `PublicInstallmentsTable` | `features/invoices/components/public-installments-table.tsx` | Read-only installment list; no pay or receipt actions.              |
+| `ResendInvoiceSmsButton`  | `features/invoices/components/resend-invoice-sms-button.tsx` | Re-sends the invoice link to the customer by SMS.                   |
 
 ### `features/installments/components/`
 
-| Component                | Path                                                            | Purpose                                                    |
-| ------------------------ | --------------------------------------------------------------- | ---------------------------------------------------------- |
-| `InstallmentFilters`     | `features/installments/components/installment-filters.tsx`      | Status and due-date filters; `overdue` disables dates.     |
-| `InstallmentStatusBadge` | `features/installments/components/installment-status-badge.tsx` | Paid/pending/overdue pill.                                 |
-| `InstallmentsTable`      | `features/installments/components/installments-table.tsx`       | Full installment feed with totals, penalty and pay action. |
-| `PayInstallmentButton`   | `features/installments/components/pay-installment-button.tsx`   | Opens the pay dialog for one installment.                  |
-| `PayInstallmentDialog`   | `features/installments/components/pay-installment-dialog.tsx`   | Receipt upload and `installments/paid` submission.         |
+| Component                | Path                                                            | Purpose                                                                                                |
+| ------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `InstallmentFilters`     | `features/installments/components/installment-filters.tsx`      | Status and due-date filters; `overdue` disables dates.                                                 |
+| `InstallmentStatusBadge` | `features/installments/components/installment-status-badge.tsx` | Paid/pending/overdue pill.                                                                             |
+| `InstallmentsTable`      | `features/installments/components/installments-table.tsx`       | Installment table: number, customer, phone, amount, delay, penalty, payable, then context and actions. |
+| `PayInstallmentButton`   | `features/installments/components/pay-installment-button.tsx`   | Opens the pay dialog for one installment.                                                              |
+| `PayInstallmentDialog`   | `features/installments/components/pay-installment-dialog.tsx`   | Receipt upload and `installments/paid` submission.                                                     |
+| `ViewInstallmentButton`  | `features/installments/components/view-installment-button.tsx`  | Opens the read-only detail of a settled installment.                                                   |
+| `ViewInstallmentDialog`  | `features/installments/components/view-installment-dialog.tsx`  | Fetches one installment and shows its receipt and payment note.                                        |
 
 ### `features/products/components/`
 
@@ -268,16 +273,16 @@ adds the component, so the inventory never drifts from the tree.
 
 ### `features/reports/components/`
 
-| Component                 | Path                                                          | Purpose                                                                 |
-| ------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `ExportButton`            | `features/reports/components/export-button.tsx`               | Dataset picker that downloads the full CSV through the BFF.             |
-| `ForecastCard`            | `features/reports/components/forecast-card.tsx`               | Pending/overdue counts and the 30/60/90-day due windows.                |
-| `KpiCard`                 | `features/reports/components/kpi-card.tsx`                    | One headline figure with an optional period-over-period delta.          |
-| `ReportExportFilters`     | `features/reports/components/report-export-filters.tsx`       | URL-driven search, status and sort that narrow the CSV export only.     |
-| `ReportFilters`           | `features/reports/components/report-filters.tsx`              | Jalali date range, presets and trend granularity, stored in the URL.    |
-| `StatusBreakdown`         | `features/reports/components/status-breakdown.tsx`            | Donut of the current paid/pending/overdue installment split.            |
-| `TopCustomersTable`       | `features/reports/components/top-customers-table.tsx`         | Customers with the largest outstanding balance in the period.           |
-| `TrendChart`              | `features/reports/components/trend-chart.tsx`                 | Animated SVG line/area chart of invoiced, collected and overdue money.  |
+| Component             | Path                                                    | Purpose                                                                |
+| --------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `ExportButton`        | `features/reports/components/export-button.tsx`         | Dataset picker that downloads the full CSV through the BFF.            |
+| `ForecastCard`        | `features/reports/components/forecast-card.tsx`         | Pending/overdue counts and the 30/60/90-day due windows.               |
+| `KpiCard`             | `features/reports/components/kpi-card.tsx`              | One headline figure with an optional period-over-period delta.         |
+| `ReportExportFilters` | `features/reports/components/report-export-filters.tsx` | URL-driven search, status and sort that narrow the CSV export only.    |
+| `ReportFilters`       | `features/reports/components/report-filters.tsx`        | Jalali date range, presets and trend granularity, stored in the URL.   |
+| `StatusBreakdown`     | `features/reports/components/status-breakdown.tsx`      | Donut of the current paid/pending/overdue installment split.           |
+| `TopCustomersTable`   | `features/reports/components/top-customers-table.tsx`   | Customers with the largest outstanding balance in the period.          |
+| `TrendChart`          | `features/reports/components/trend-chart.tsx`           | Animated SVG line/area chart of invoiced, collected and overdue money. |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

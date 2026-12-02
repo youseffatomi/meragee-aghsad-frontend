@@ -1,4 +1,4 @@
-export default function CreateUserLoading() {
+export default function CreateAccountLoading() {
   return (
     <div className="flex animate-pulse flex-col gap-6" aria-hidden="true">
       <div className="space-y-2">

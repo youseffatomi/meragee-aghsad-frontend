@@ -10,7 +10,8 @@ import type { User } from "@/types/domain";
  * Customer lookup for the invoice wizard.
  *
  * The backend matches name, last name, national ID and phone by prefix, so the
- * same box can be used for all four.
+ * same box can be used for all four. Only `USER` accounts are returned: a staff
+ * member must never be picked as the customer of an invoice.
  */
 export const GET = routeHandler(async (request) => {
   await requireAnyApiPermission(["users:read", "invoice:create"]);
@@ -23,6 +24,6 @@ export const GET = routeHandler(async (request) => {
 
   return apiClient.get<Paginated<User>>(apiEndpoints.users.list, {
     token: access,
-    query: { search, page: 1, limit },
+    query: { search, role: "user", page: 1, limit },
   });
 });

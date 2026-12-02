@@ -13,19 +13,28 @@ type UsersTableProps = {
   users: User[];
   canUpdate: boolean;
   canDelete: boolean;
+  /** Copy for the empty state, so the same table can back the staff list too. */
+  emptyTitle?: string;
+  emptyDescription?: string;
 };
 
 const ACTION_CLASS =
   "inline-flex size-8 items-center justify-center rounded-full border border-line text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:outline-none";
 
-/** The users list. Actions are rendered only for permissions the session has. */
-export function UsersTable({ users, canUpdate, canDelete }: UsersTableProps) {
+/** The account list. Actions are rendered only for permissions the session has. */
+export function UsersTable({
+  users,
+  canUpdate,
+  canDelete,
+  emptyTitle = "مشتری‌ای پیدا نشد",
+  emptyDescription = "عبارت جستجو را تغییر دهید یا مشتری جدیدی بسازید.",
+}: UsersTableProps) {
   if (users.length === 0) {
     return (
       <EmptyState
         icon={<Users className="size-5" aria-hidden="true" />}
-        title="کاربری پیدا نشد"
-        description="عبارت جستجو را تغییر دهید یا کاربر جدیدی ثبت کنید."
+        title={emptyTitle}
+        description={emptyDescription}
       />
     );
   }

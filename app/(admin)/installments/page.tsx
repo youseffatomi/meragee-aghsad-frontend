@@ -114,6 +114,7 @@ export default async function InstallmentsPage({
           <InstallmentsTable
             installments={installments.result}
             canPay={can(session.permissions, "installment:pay")}
+            canView={can(session.permissions, "installment:read")}
           />
         </div>
 

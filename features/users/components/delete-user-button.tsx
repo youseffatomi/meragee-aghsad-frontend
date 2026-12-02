@@ -41,7 +41,7 @@ export function DeleteUserButton({
     }
 
     setOpen(false);
-    toast.success("کاربر حذف شد.");
+    toast.success("مشتری حذف شد.");
 
     if (redirectTo) {
       router.push(redirectTo);
@@ -64,14 +64,14 @@ export function DeleteUserButton({
       ) : (
         <Button variant="danger" size="sm" onClick={() => setOpen(true)}>
           <Trash2 className="size-4" aria-hidden="true" />
-          حذف کاربر
+          حذف مشتری
         </Button>
       )}
 
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="حذف کاربر"
+        title="حذف مشتری"
         description={
           <>
             آیا از حذف <strong className="font-bold text-ink">{userName}</strong> مطمئن

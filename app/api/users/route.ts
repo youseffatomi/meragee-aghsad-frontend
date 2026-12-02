@@ -40,14 +40,14 @@ export const POST = routeHandler(async (request) => {
   if (phone.exitingPhone) {
     fieldErrors.push({
       field: "phoneNumbers.primary",
-      message: "این شماره تماس قبلاً برای کاربر دیگری ثبت شده است.",
+      message: "این شماره تماس قبلاً برای مشتری دیگری ثبت شده است.",
     });
   }
 
   if (nationalId.exitingNationalId) {
     fieldErrors.push({
       field: "nationalId",
-      message: "این کد ملی قبلاً برای کاربر دیگری ثبت شده است.",
+      message: "این کد ملی قبلاً برای مشتری دیگری ثبت شده است.",
     });
   }
 

@@ -31,6 +31,18 @@ async function readId(context: RouteContext): Promise<string> {
   return id;
 }
 
+/** Reads the full detail of one installment, including its receipt and note. */
+export const GET = routeHandler(async (_request, context: RouteContext) => {
+  await requireApiPermission("installment:read");
+
+  const id = await readId(context);
+  const { access } = await readSessionCookies();
+
+  return apiClient.get<Installment>(apiEndpoints.installments.one(id), {
+    token: access,
+  });
+});
+
 /**
  * Records how many overdue days are waived for an installment and returns the
  * recalculated installment. `POST /installments/paid` later uses the stored

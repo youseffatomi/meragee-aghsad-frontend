@@ -27,10 +27,20 @@ async function request<T>(path: string, init: RequestInit): Promise<ActionResult
 }
 
 export const installmentsApi = {
-  pay: (installmentId: string, paymentReceipt: string) =>
+  pay: (
+    installmentId: string,
+    paymentReceipt: string,
+    paymentDescription: string | null,
+  ) =>
     request<unknown>(bffEndpoints.installments.pay, {
       method: "POST",
-      body: JSON.stringify({ installmentId, paymentReceipt }),
+      body: JSON.stringify({ installmentId, paymentReceipt, paymentDescription }),
+    }),
+
+  /** Reads one installment with its receipt and payment note. */
+  getOne: (installmentId: string) =>
+    request<Installment>(bffEndpoints.installments.one(installmentId), {
+      method: "GET",
     }),
 
   /**

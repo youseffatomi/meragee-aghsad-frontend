@@ -155,7 +155,7 @@ export function CreateInvoiceWizard() {
             <header>
               <h2 className="text-sm font-bold text-ink">انتخاب مشتری</h2>
               <p className="mt-1 text-xs text-ink-muted">
-                مشتری را با نام، کد ملی یا شماره تماس پیدا کنید. فاکتور به همین کاربر تعلق
+                مشتری را با نام، کد ملی یا شماره تماس پیدا کنید. فاکتور به همین مشتری تعلق
                 می‌گیرد.
               </p>
             </header>

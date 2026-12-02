@@ -28,7 +28,7 @@ export const POST = routeHandler(async (request) => {
   if (!isStaffRole(me.role)) {
     throw new ApiError({
       message:
-        "ورود کاربران عادی به پنل مجاز نیست. برای مشاهدهٔ فاکتور از لینک اختصاصی همان فاکتور استفاده کنید.",
+        "ورود مشتریان به پنل مجاز نیست. برای مشاهدهٔ فاکتور از لینک اختصاصی همان فاکتور استفاده کنید.",
       statusCode: 403,
     });
   }

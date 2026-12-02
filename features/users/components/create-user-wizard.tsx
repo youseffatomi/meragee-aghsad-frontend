@@ -75,7 +75,7 @@ function stepForField(field: string): number {
 
 const ROLE_HINTS: Record<Role, string> = {
   SUPER_ADMIN: "دسترسی کامل به همه بخش‌های پنل",
-  SELLER: "مشاهده کاربران و ثبت فاکتور",
+  SELLER: "مشاهده مشتریان و ثبت فاکتور",
   ACCOUNTANT: "حساب‌داری (بدون دسترسی به بخش‌های فعلی)",
   USER: "مشتری؛ صاحب فاکتور و اقساط",
 };
@@ -306,7 +306,7 @@ export function CreateUserWizard() {
       return;
     }
 
-    toast.success("کاربر با موفقیت ثبت شد.");
+    toast.success("حساب کاربری با موفقیت ساخته شد.");
     resetWizard();
     router.replace(routes.users.one(result.data._id));
   });
@@ -333,7 +333,7 @@ export function CreateUserWizard() {
 
             <Field
               id="role"
-              label="نقش کاربر"
+              label="نقش"
               required
               error={errors.role?.message}
               hint={ROLE_HINTS[values.role]}
@@ -698,7 +698,7 @@ export function CreateUserWizard() {
 
             {step == STEPS.length - 1 && (
               <Button type="submit" isLoading={isSubmitting}>
-                ثبت کاربر
+                ساخت حساب کاربری
               </Button>
             )}
           </div>

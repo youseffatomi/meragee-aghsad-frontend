@@ -6,8 +6,9 @@
  * change here and never a hunt through components.
  *
  * The grants mirror the `x-allowed-roles` values in the backend OpenAPI spec.
- * `ACCOUNTANT` can only read products; `USER` is a customer account and never
- * signs in to the panel — customers only open their public invoice link.
+ * `ACCOUNTANT` can read products, reports and invoices; `USER` is a customer
+ * account and never signs in to the panel — customers only open their public
+ * invoice link.
  */
 
 export const ROLES = ["SUPER_ADMIN", "SELLER", "ACCOUNTANT", "USER"] as const;
@@ -22,6 +23,7 @@ export const PERMISSIONS = [
   "users:delete",
   "invoice:read",
   "invoice:create",
+  "invoice:resend",
   "installment:read",
   "installment:pay",
   "product:read",
@@ -32,8 +34,8 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const GRANTS: Record<Role, readonly Permission[]> = {
   SUPER_ADMIN: PERMISSIONS,
-  SELLER: ["users:read", "product:read"],
-  ACCOUNTANT: ["product:read", "report:read"],
+  SELLER: ["users:read", "invoice:read", "invoice:resend", "product:read"],
+  ACCOUNTANT: ["invoice:read", "product:read", "report:read"],
   USER: [],
 };
 

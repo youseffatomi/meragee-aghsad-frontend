@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { routes } from "@/config/routes";
 
 /**
  * Search that updates the URL without reloading the document.
@@ -14,8 +13,18 @@ import { routes } from "@/config/routes";
  * The `action` and `method` are still there for the no-JavaScript case, but the
  * submit handler intercepts the normal navigation and lets the App Router
  * fetch the next page instead. `scroll: false` keeps the table where it was.
+ *
+ * The current path is read from the router rather than passed in, so the same
+ * form serves the customer list and the staff list without knowing which one.
  */
-export function UsersSearchForm({ search }: { search: string }) {
+export function UsersSearchForm({
+  search,
+  ariaLabel = "جستجوی مشتری",
+}: {
+  search: string;
+  ariaLabel?: string;
+}) {
+  const pathname = usePathname();
   const router = useRouter();
   const [value, setValue] = useState(search);
   const [pending, startTransition] = useTransition();
@@ -25,13 +34,13 @@ export function UsersSearchForm({ search }: { search: string }) {
     const query = trimmed ? `?search=${encodeURIComponent(trimmed)}` : "";
 
     startTransition(() => {
-      router.push(`${routes.users.list}${query}`, { scroll: false });
+      router.push(`${pathname}${query}`, { scroll: false });
     });
   }
 
   return (
     <form
-      action={routes.users.list}
+      action={pathname}
       method="get"
       role="search"
       onSubmit={(event) => {
@@ -51,7 +60,7 @@ export function UsersSearchForm({ search }: { search: string }) {
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder="جستجو با نام، نام خانوادگی، کد ملی یا شماره تماس"
-          aria-label="جستجوی کاربر"
+          aria-label={ariaLabel}
           className="ps-11"
         />
       </div>

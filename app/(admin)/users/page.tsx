@@ -10,7 +10,7 @@ import { UsersSearchForm } from "@/features/users/components/users-search-form";
 import { UsersTable } from "@/features/users/components/users-table";
 import { requirePermission } from "@/lib/auth/require-permission";
 
-export const metadata = { title: "کاربران" };
+export const metadata = { title: "مشتریان" };
 
 /** Reads a query value that may arrive repeated; the first one wins. */
 function single(value: string | string[] | undefined): string {
@@ -43,15 +43,15 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageTitle title="کاربران" />
+        <PageTitle title="مشتریان" />
 
         {can(session.permissions, "users:create") ? (
           <Link
-            href={routes.users.create}
+            href={routes.accounts.create}
             className="inline-flex h-11 items-center gap-2 rounded-field bg-brand-700 px-5 text-sm font-medium text-white shadow-card transition-colors hover:bg-brand-800 focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
           >
             <UserPlus className="size-4" aria-hidden="true" />
-            افزودن کاربر
+            ساخت حساب کاربری
           </Link>
         ) : null}
       </div>

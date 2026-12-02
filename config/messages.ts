@@ -18,7 +18,7 @@ export const messages = {
     SUPER_ADMIN: "مدیر ارشد",
     SELLER: "فروشنده",
     ACCOUNTANT: "حسابدار",
-    USER: "کاربر",
+    USER: "مشتری",
   } satisfies Record<Role, string>,
 
   /** Copy that belongs to the panel's header chrome. */
@@ -44,6 +44,6 @@ export const messages = {
     forbidden: "شما به این بخش دسترسی ندارید.",
     notFound: "موردی یافت نشد.",
     validation: "اطلاعات واردشده معتبر نیست.",
-    userHasInvoices: "این کاربر دارای فاکتور است و امکان حذف آن وجود ندارد.",
+    userHasInvoices: "این مشتری دارای فاکتور است و امکان حذف آن وجود ندارد.",
   },
 } as const;

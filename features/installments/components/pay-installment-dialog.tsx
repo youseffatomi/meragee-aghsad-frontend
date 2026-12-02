@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { digitsOnly, formatNumber, toPersianDigits } from "@/lib/format/number";
 import type { Installment } from "@/types/domain";
 import { installmentsApi } from "../client-api";
@@ -40,6 +41,7 @@ export function PayInstallmentDialog({
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [receipt, setReceipt] = useState<string[]>([]);
+  const [description, setDescription] = useState("");
   const [waiverInput, setWaiverInput] = useState(() =>
     installment.waivedLateDays ? String(installment.waivedLateDays) : "",
   );
@@ -107,7 +109,11 @@ export function PayInstallmentDialog({
 
     setError(null);
     setPending(true);
-    const result = await installmentsApi.pay(installment._id, receipt[0]);
+    const result = await installmentsApi.pay(
+      installment._id,
+      receipt[0],
+      description.trim() || null,
+    );
     setPending(false);
 
     if (!result.ok) {
@@ -117,6 +123,7 @@ export function PayInstallmentDialog({
 
     toast.success("قسط با موفقیت پرداخت شد.");
     setReceipt([]);
+    setDescription("");
     setPreview(null);
     setWaiverInput("");
     setWaiverError(null);
@@ -240,6 +247,23 @@ export function PayInstallmentDialog({
           value={receipt}
           onChange={setReceipt}
         />
+
+        <Field
+          id="payment-description"
+          label="توضیحات پرداخت"
+          hint="اختیاری — حداکثر ۱۰۰۰ کاراکتر."
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              value={description}
+              maxLength={1000}
+              placeholder="مثلاً پرداخت نقدی در دفتر"
+              disabled={pending}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          )}
+        </Field>
 
         {error ? <Alert tone="error">{error}</Alert> : null}
       </div>

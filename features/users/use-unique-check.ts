@@ -22,8 +22,8 @@ const EMPTY: Record<UniqueField, UniqueState> = {
 };
 
 const TAKEN_MESSAGE: Record<UniqueField, string> = {
-  phone: "این شماره تماس قبلاً برای کاربر دیگری ثبت شده است.",
-  nationalId: "این کد ملی قبلاً برای کاربر دیگری ثبت شده است.",
+  phone: "این شماره تماس قبلاً برای مشتری دیگری ثبت شده است.",
+  nationalId: "این کد ملی قبلاً برای مشتری دیگری ثبت شده است.",
 };
 
 /**

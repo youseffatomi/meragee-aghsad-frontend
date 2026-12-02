@@ -5,6 +5,7 @@ import {
   Home,
   Package,
   ReceiptText,
+  User,
   UserPlus,
   Users,
   type LucideIcon,
@@ -22,6 +23,7 @@ import type { NavIconName } from "@/config/navigation";
 const ICONS: Record<NavIconName, LucideIcon> = {
   home: Home,
   users: Users,
+  user: User,
   "user-plus": UserPlus,
   receipt: ReceiptText,
   "file-plus": FilePlus2,

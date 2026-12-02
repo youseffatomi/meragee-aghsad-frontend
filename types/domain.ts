@@ -244,6 +244,7 @@ export type Installment = {
   dueDateJalaly: string;
   paidAt: string | null;
   paymentReceipt?: string | null;
+  paymentDescription?: string | null;
   waivedLateDays?: number | null;
   daysOverdue?: number;
   latePenalty?: number;
@@ -291,6 +292,7 @@ export type InvoiceInstallmentRef = {
   dueDateJalaly: string;
   paidAt?: string | null;
   paymentReceipt?: string | null;
+  paymentDescription?: string | null;
   waivedLateDays?: number | null;
   daysOverdue?: number;
   latePenalty?: number;
@@ -324,6 +326,12 @@ export type Invoice = {
   publicToken?: string;
   createdAt?: string;
   updatedAt?: string;
+};
+
+export type ResendInvoiceSmsResult = {
+  invoiceId: string;
+  invoiceName: string;
+  phone: string;
 };
 
 /** The customer projection populated on a product from `/products/search`. */

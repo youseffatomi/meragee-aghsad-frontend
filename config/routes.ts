@@ -13,8 +13,17 @@ export const routes = {
 
   users: {
     list: "/users",
-    create: "/users/create",
     one: (id: string) => `/users/${encodeURIComponent(id)}`,
+  },
+
+  /** The staff list — managers, sellers and accountants — kept apart from customers. */
+  staff: {
+    list: "/staff",
+  },
+
+  /** Account creation serves every role, so it does not live under a list. */
+  accounts: {
+    create: "/accounts/create",
   },
 
   invoices: {
