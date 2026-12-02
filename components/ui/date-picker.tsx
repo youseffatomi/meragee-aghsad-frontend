@@ -33,6 +33,9 @@ type Props = {
   maxDate?: string | null;
   /** Extra classes for the text input, e.g. a compact height. */
   className?: string;
+  /** Disable portal when rendering inside a native dialog top-layer. */
+  portal?: boolean;
+  portalTarget?: HTMLElement;
   "aria-describedby"?: string;
 };
 
@@ -53,6 +56,8 @@ export function JalaliDatePicker({
   minDate,
   maxDate,
   className,
+  portal = true,
+  portalTarget,
   "aria-describedby": describedBy,
 }: Props) {
   // The component accepts `CalendarProps` (which owns `calendar`) plus
@@ -62,7 +67,8 @@ export function JalaliDatePicker({
     locale: persian_fa,
     format: "YYYY/MM/DD",
     calendarPosition: "bottom-start",
-    portal: true,
+    portal,
+    portalTarget,
     disabled,
     value: toDateObject(value) ?? "",
     minDate: toDateObject(minDate) ?? undefined,

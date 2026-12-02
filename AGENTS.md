@@ -239,17 +239,17 @@ adds the component, so the inventory never drifts from the tree.
 
 ### `features/invoices/components/`
 
-| Component                 | Path                                                         | Purpose                                                             |
-| ------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `CreateInvoiceWizard`     | `features/invoices/components/create-invoice-wizard.tsx`     | Five-step invoice flow: customer, terms, products, pledges, review. |
-| `CustomerPicker`          | `features/invoices/components/customer-picker.tsx`           | Debounced customer lookup by name, national ID or phone.            |
-| `DownloadInvoicePdfButton`| `features/invoices/components/download-invoice-pdf-button.tsx`| Downloads the invoice PDF through the BFF.                         |
-| `InvoiceDetail`           | `features/invoices/components/invoice-detail.tsx`            | Invoice summary, products, pledges and its installments.            |
-| `InvoiceFilters`          | `features/invoices/components/invoice-filters.tsx`           | Search, Jalali date range and preset filters for the invoice list.  |
-| `InvoicesTable`           | `features/invoices/components/invoices-table.tsx`            | Invoice rows with customer, totals and installment status.          |
-| `PublicInvoiceDetail`     | `features/invoices/components/public-invoice-detail.tsx`     | Read-only, censored invoice view for the public link.               |
-| `PublicInstallmentsTable` | `features/invoices/components/public-installments-table.tsx` | Read-only installment list; no pay or receipt actions.              |
-| `ResendInvoiceSmsButton`  | `features/invoices/components/resend-invoice-sms-button.tsx` | Re-sends the invoice link to the customer by SMS.                   |
+| Component                  | Path                                                           | Purpose                                                             |
+| -------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `CreateInvoiceWizard`      | `features/invoices/components/create-invoice-wizard.tsx`       | Five-step invoice flow: customer, terms, products, pledges, review. |
+| `CustomerPicker`           | `features/invoices/components/customer-picker.tsx`             | Debounced customer lookup by name, national ID or phone.            |
+| `DownloadInvoicePdfButton` | `features/invoices/components/download-invoice-pdf-button.tsx` | Downloads the invoice PDF through the BFF.                          |
+| `InvoiceDetail`            | `features/invoices/components/invoice-detail.tsx`              | Invoice summary, products, pledges and its installments.            |
+| `InvoiceFilters`           | `features/invoices/components/invoice-filters.tsx`             | Search, Jalali date range and preset filters for the invoice list.  |
+| `InvoicesTable`            | `features/invoices/components/invoices-table.tsx`              | Invoice rows with customer, totals and installment status.          |
+| `PublicInvoiceDetail`      | `features/invoices/components/public-invoice-detail.tsx`       | Read-only, censored invoice view for the public link.               |
+| `PublicInstallmentsTable`  | `features/invoices/components/public-installments-table.tsx`   | Read-only installment list; no pay or receipt actions.              |
+| `ResendInvoiceSmsButton`   | `features/invoices/components/resend-invoice-sms-button.tsx`   | Re-sends the invoice link to the customer by SMS.                   |
 
 ### `features/installments/components/`
 

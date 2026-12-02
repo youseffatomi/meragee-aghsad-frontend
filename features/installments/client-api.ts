@@ -1,7 +1,8 @@
 import { bffEndpoints } from "@/config/api-endpoints";
 import { messages } from "@/config/messages";
-import type { Installment } from "@/types/domain";
+import type { Installment, InstallmentFinancials } from "@/types/domain";
 import type { ActionResult } from "@/types/result";
+import type { InstallmentCalculateInput } from "@/features/invoices/schemas";
 
 async function request<T>(path: string, init: RequestInit): Promise<ActionResult<T>> {
   try {
@@ -27,14 +28,22 @@ async function request<T>(path: string, init: RequestInit): Promise<ActionResult
 }
 
 export const installmentsApi = {
-  pay: (
-    installmentId: string,
-    paymentReceipt: string,
-    paymentDescription: string | null,
-  ) =>
+  calculate: (input: InstallmentCalculateInput, signal?: AbortSignal) =>
+    request<InstallmentFinancials>(bffEndpoints.installments.calculate, {
+      method: "POST",
+      body: JSON.stringify(input),
+      signal,
+    }),
+
+  pay: (input: {
+    installmentId: string;
+    paidAt?: string;
+    paymentReceipt?: string | null;
+    paymentDescription?: string | null;
+  }) =>
     request<unknown>(bffEndpoints.installments.pay, {
       method: "POST",
-      body: JSON.stringify({ installmentId, paymentReceipt, paymentDescription }),
+      body: JSON.stringify(input),
     }),
 
   /** Reads one installment with its receipt and payment note. */
@@ -43,13 +52,10 @@ export const installmentsApi = {
       method: "GET",
     }),
 
-  /**
-   * Records the waived overdue days and returns the recalculated installment.
-   * `null` clears a previously recorded waiver.
-   */
-  updateWaiver: (installmentId: string, waivedLateDays: number | null) =>
+  /** Updates only the payment description. Financial fields/receipt are immutable. */
+  updatePaymentDescription: (installmentId: string, paymentDescription: string | null) =>
     request<Installment>(bffEndpoints.installments.update(installmentId), {
       method: "PATCH",
-      body: JSON.stringify({ waivedLateDays }),
+      body: JSON.stringify({ paymentDescription }),
     }),
 };

@@ -150,6 +150,41 @@ export type InstallmentStatus = "pending" | "paid" | "overdue";
 /** The status filter on the installments page, where "all" means no filter. */
 export type InstallmentFilterStatus = InstallmentStatus | "all";
 
+/** Financial fields returned by installment preview/calculate and populated on installments. */
+export type InstallmentFinancials = {
+  daysOverdue: number;
+  latePenalty: number;
+  payableAmount: number;
+  status: InstallmentStatus;
+};
+
+export type InstallmentPreviewItem = {
+  no: number;
+  /** ISO — only for conversion; display `dueDateJalaly`. */
+  dueDate: string;
+  /** Jalali `YYYY/MM/DD`. */
+  dueDateJalaly: string;
+  amount: number;
+  amountWithInterest: number;
+  isPast: boolean;
+};
+
+export type InvoicePreview = {
+  totalAmount: number;
+  downPayment: number;
+  installmentCount: number;
+  installments: InstallmentPreviewItem[];
+};
+
+export type InstallmentDecision = {
+  no: number;
+  /** Jalali `YYYY/MM/DD` — presence means the installment is paid. */
+  paidAt?: string;
+  waivedLateDays?: number | null;
+  paymentReceipt?: string | null;
+  paymentDescription?: string | null;
+};
+
 /** One time window on the dashboard, measured in "payable amount". */
 export type DashboardPeriodSummary = {
   count: number;

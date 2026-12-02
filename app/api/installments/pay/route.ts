@@ -8,15 +8,16 @@ import { requireApiPermission } from "@/lib/auth/require-permission";
 
 const payInstallmentSchema = z.object({
   installmentId: z.string().regex(/^[a-f0-9]{24}$/i, "شناسه قسط معتبر نیست."),
-  paymentReceipt: z.string().min(1, "تصویر رسید پرداخت را اضافه کنید."),
-  paymentDescription: z
+  /** Jalali YYYY/MM/DD — empty/omitted means today. */
+  paidAt: z
     .string()
-    .max(1000, "توضیحات پرداخت نمی‌تواند بیشتر از ۱۰۰۰ کاراکتر باشد.")
-    .nullable()
+    .regex(/^\d{4}\/\d{2}\/\d{2}$/, "تاریخ پرداخت معتبر نیست.")
     .optional(),
+  paymentReceipt: z.string().min(1).nullable().optional(),
+  paymentDescription: z.string().max(1000).nullable().optional(),
 });
 
-/** Marks an installment paid and moves its receipt out of the temp folder. */
+/** Marks an installment paid. Receipt and description are optional. */
 export const POST = routeHandler(async (request) => {
   await requireApiPermission("installment:pay");
 

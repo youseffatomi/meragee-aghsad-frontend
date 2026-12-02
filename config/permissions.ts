@@ -34,7 +34,13 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const GRANTS: Record<Role, readonly Permission[]> = {
   SUPER_ADMIN: PERMISSIONS,
-  SELLER: ["users:read", "invoice:read", "invoice:resend", "product:read"],
+  SELLER: [
+    "users:read",
+    "invoice:read",
+    "invoice:create",
+    "invoice:resend",
+    "product:read",
+  ],
   ACCOUNTANT: ["invoice:read", "product:read", "report:read"],
   USER: [],
 };

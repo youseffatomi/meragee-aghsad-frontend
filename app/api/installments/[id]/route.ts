@@ -13,13 +13,12 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
-const waiverSchema = z.object({
-  waivedLateDays: z
-    .number({ error: "تعداد روزهای بخشودگی باید عدد باشد." })
-    .int("تعداد روزهای بخشودگی باید عدد صحیح باشد.")
-    .min(0, "تعداد روزهای بخشودگی نمی‌تواند منفی باشد.")
-    .nullable(),
-});
+/** Only paymentDescription is editable after invoice creation. */
+const updateInstallmentSchema = z
+  .object({
+    paymentDescription: z.string().trim().max(1000).nullable(),
+  })
+  .strict();
 
 async function readId(context: RouteContext): Promise<string> {
   const { id } = await context.params;
@@ -43,16 +42,12 @@ export const GET = routeHandler(async (_request, context: RouteContext) => {
   });
 });
 
-/**
- * Records how many overdue days are waived for an installment and returns the
- * recalculated installment. `POST /installments/paid` later uses the stored
- * value, so this must run before paying.
- */
+/** Updates only the payment description. Financial fields/receipt are immutable here. */
 export const PATCH = routeHandler(async (request, context: RouteContext) => {
   await requireApiPermission("installment:pay");
 
   const id = await readId(context);
-  const body = await readJson(request, waiverSchema);
+  const body = await readJson(request, updateInstallmentSchema);
   const { access } = await readSessionCookies();
 
   return apiClient.patch<Installment>(apiEndpoints.installments.update(id), body, {

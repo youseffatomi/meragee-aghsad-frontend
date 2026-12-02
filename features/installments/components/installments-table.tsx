@@ -168,8 +168,7 @@ export function InstallmentsTable({
           {installments.map((installment) => {
             const phone = customerPhone(installment);
             const payable = installment.payableAmount ?? installment.amountWithInterest;
-            const canPayThis =
-              canPay && installment.status !== "paid" && !installment.paymentReceipt;
+            const canPayThis = canPay && installment.status !== "paid";
             const daysOverdue = installment.daysOverdue ?? 0;
             const waivedDays = installment.waivedLateDays ?? 0;
             const latePenalty = installment.latePenalty ?? 0;
@@ -269,7 +268,10 @@ export function InstallmentsTable({
                       />
                     ) : null}
                     {canView && installment.status === "paid" ? (
-                      <ViewInstallmentButton installment={installment} />
+                      <ViewInstallmentButton
+                        installment={installment}
+                        canEditDescription={canPay}
+                      />
                     ) : null}
                     <InvoiceButton installment={installment} />
                   </div>

@@ -59,8 +59,8 @@ export class ApiError extends Error {
     const details = typeof errorDetails === "string" ? errorDetails : null;
 
     const message =
+      (details && details.trim().length > 0 ? details : undefined) ??
       (errorCode ? ERROR_CODE_MESSAGES[errorCode] : undefined) ??
-      details ??
       messages.errors.unexpected;
 
     return new ApiError({ message, statusCode, errorCode, fieldErrors, details });

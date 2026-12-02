@@ -8,10 +8,13 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
+import { JalaliDatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
+import { isoToJalaliInput, jalaliInputToIso, todayJalaliInput } from "@/lib/date/range";
 import { digitsOnly, formatNumber, toPersianDigits } from "@/lib/format/number";
-import type { Installment } from "@/types/domain";
+import type { Installment, InstallmentFinancials } from "@/types/domain";
 import { installmentsApi } from "../client-api";
 
 type PayInstallmentDialogProps = {
@@ -27,12 +30,7 @@ function customerName(installment: Installment): string {
   );
 }
 
-/**
- * Uploads a receipt and marks the installment paid.
- *
- * The backend only accepts a pending installment whose receipt is still null,
- * so the button that opens this dialog is hidden for anything already settled.
- */
+/** Registers payment for an installment. Receipt and paidAt are optional. */
 export function PayInstallmentDialog({
   installment,
   open,
@@ -42,78 +40,101 @@ export function PayInstallmentDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [receipt, setReceipt] = useState<string[]>([]);
   const [description, setDescription] = useState("");
+  const [paidAt, setPaidAt] = useState("");
   const [waiverInput, setWaiverInput] = useState(() =>
     installment.waivedLateDays ? String(installment.waivedLateDays) : "",
   );
-  const [preview, setPreview] = useState<Installment | null>(null);
+  const [preview, setPreview] = useState<InstallmentFinancials | null>(null);
   const [waiverError, setWaiverError] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const calcReq = useRef(0);
+  const [portalTarget, setPortalTarget] = useState<HTMLDivElement | null>(null);
 
-  const daysOverdue = installment.daysOverdue ?? 0;
-  const waivedLateDays = preview
-    ? (preview.waivedLateDays ?? null)
-    : (installment.waivedLateDays ?? null);
-  const payableAmount = preview
-    ? preview.payableAmount
-    : (installment.payableAmount ?? installment.amountWithInterest);
-  const latePenalty = preview
-    ? (preview.latePenalty ?? 0)
-    : (installment.latePenalty ?? 0);
+  const today = todayJalaliInput();
+  const daysOverdue = preview?.daysOverdue ?? installment.daysOverdue ?? 0;
+  const latePenalty = preview?.latePenalty ?? installment.latePenalty ?? 0;
+  const payableAmount =
+    preview?.payableAmount ?? installment.payableAmount ?? installment.amountWithInterest;
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  async function handleCalculate() {
+  useEffect(() => {
+    if (!open) return;
     const raw = waiverInput.trim();
-    const value = raw === "" ? null : Number(raw);
+    const value = raw === "" ? undefined : Number(raw);
+    if (value !== undefined && (!Number.isInteger(value) || value < 0)) return;
+    if (paidAt && paidAt > today) return;
 
-    if (value !== null) {
-      if (!Number.isInteger(value) || value < 0) {
-        setWaiverError("تعداد روزهای بخشودگی باید عدد صحیح و نامنفی باشد.");
-        return;
-      }
+    const reqId = ++calcReq.current;
+    const timer = setTimeout(() => {
+      setCalculating(true);
+      setWaiverError(null);
+      void installmentsApi
+        .calculate({
+          amountWithInterest: installment.amountWithInterest,
+          dueDate: installment.dueDateJalaly,
+          paidAt: paidAt || undefined,
+          waivedLateDays: value,
+        })
+        .then((result) => {
+          if (reqId !== calcReq.current) return;
+          setCalculating(false);
+          if (!result.ok) {
+            setWaiverError(result.message);
+            return;
+          }
+          if (value !== undefined && value > result.data.daysOverdue) {
+            setWaiverError(
+              `بخشودگی نمی‌تواند بیشتر از ${toPersianDigits(result.data.daysOverdue)} روز دیرکرد باشد.`,
+            );
+          }
+          setPreview(result.data);
+        });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [
+    open,
+    paidAt,
+    waiverInput,
+    today,
+    installment.amountWithInterest,
+    installment.dueDateJalaly,
+  ]);
 
-      if (value > daysOverdue) {
-        setWaiverError(
-          `تعداد روزهای بخشودگی نمی‌تواند بیشتر از ${toPersianDigits(daysOverdue)} روز دیرکرد باشد.`,
-        );
-        return;
-      }
-    }
-
-    setWaiverError(null);
-    setCalculating(true);
-    const result = await installmentsApi.updateWaiver(installment._id, value);
-    setCalculating(false);
-
-    if (!result.ok) {
-      setWaiverError(result.message);
+  async function handlePay() {
+    if (paidAt && paidAt > today) {
+      setError("تاریخ پرداخت نمی‌تواند بعد از امروز باشد.");
       return;
     }
 
-    setPreview(result.data);
-  }
-
-  async function handlePay() {
-    if (!receipt[0]) {
-      setError("تصویر رسید پرداخت را اضافه کنید.");
+    const raw = waiverInput.trim();
+    const waived = raw === "" ? undefined : Number(raw);
+    if (waived !== undefined && (!Number.isInteger(waived) || waived < 0)) {
+      setError("تعداد روزهای بخشودگی باید عدد صحیح و نامنفی باشد.");
+      return;
+    }
+    if (waived !== undefined && waived > daysOverdue) {
+      setError(
+        `تعداد روزهای بخشودگی نمی‌تواند بیشتر از ${toPersianDigits(daysOverdue)} روز دیرکرد باشد.`,
+      );
       return;
     }
 
     setError(null);
     setPending(true);
-    const result = await installmentsApi.pay(
-      installment._id,
-      receipt[0],
-      description.trim() || null,
-    );
+    const result = await installmentsApi.pay({
+      installmentId: installment._id,
+      ...(paidAt ? { paidAt } : {}),
+      ...(receipt[0] ? { paymentReceipt: receipt[0] } : {}),
+      ...(description.trim() ? { paymentDescription: description.trim() } : {}),
+    });
     setPending(false);
 
     if (!result.ok) {
@@ -124,6 +145,7 @@ export function PayInstallmentDialog({
     toast.success("قسط با موفقیت پرداخت شد.");
     setReceipt([]);
     setDescription("");
+    setPaidAt("");
     setPreview(null);
     setWaiverInput("");
     setWaiverError(null);
@@ -141,78 +163,72 @@ export function PayInstallmentDialog({
       onClick={(event) => {
         if (event.target === dialogRef.current && !pending) onOpenChange(false);
       }}
-      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-card border border-line bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-line bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
     >
-      <div className="flex flex-col gap-4 p-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-base font-black text-ink">ثبت پرداخت قسط</h2>
-          <p className="text-xs leading-6 text-ink-muted">
-            تصویر رسید پرداخت را اضافه کنید. پس از ثبت، وضعیت قسط به «پرداخت شده» تغییر
-            می‌کند.
-          </p>
-        </div>
-
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-field bg-surface-sunken px-4 py-3 text-xs">
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] text-ink-muted">مشتری</dt>
-            <dd className="font-bold text-ink">{customerName(installment)}</dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] text-ink-muted">شماره قسط</dt>
-            <dd className="font-bold text-ink">{toPersianDigits(installment.no)}</dd>
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] text-ink-muted">سررسید</dt>
-            <dd className="font-bold text-ink">
-              {toPersianDigits(installment.dueDateJalaly)}
-            </dd>
+      <div ref={setPortalTarget} className="max-h-[min(85dvh,44rem)] overflow-y-auto p-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-base font-black text-ink">ثبت پرداخت قسط</h2>
+            <p className="text-xs leading-6 text-ink-muted">
+              تاریخ پرداخت و رسید اختیاری هستند. مبنای محاسبه، پاسخ بک‌اند است.
+            </p>
           </div>
 
-          <div className="flex flex-col gap-0.5">
-            <dt className="text-[11px] text-ink-muted">مبلغ قسط</dt>
-            <dd className="font-bold tabular-nums">
-              {formatNumber(installment.amountWithInterest)} تومان
-            </dd>
-          </div>
-
-          {daysOverdue > 0 ? (
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-field bg-surface-sunken px-4 py-3 text-xs">
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-[11px] text-ink-muted">مشتری</dt>
+              <dd className="font-bold text-ink">{customerName(installment)}</dd>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-[11px] text-ink-muted">شماره قسط</dt>
+              <dd className="font-bold text-ink">{toPersianDigits(installment.no)}</dd>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-[11px] text-ink-muted">سررسید</dt>
+              <dd className="font-bold text-ink">
+                {toPersianDigits(installment.dueDateJalaly)}
+              </dd>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <dt className="text-[11px] text-ink-muted">مبلغ قسط</dt>
+              <dd className="font-bold tabular-nums">
+                {formatNumber(installment.amountWithInterest)} تومان
+              </dd>
+            </div>
             <div className="flex flex-col gap-0.5">
               <dt className="text-[11px] text-ink-muted">روزهای دیرکرد</dt>
               <dd className="font-bold text-danger-text tabular-nums">
                 {toPersianDigits(daysOverdue)} روز
               </dd>
             </div>
-          ) : null}
-          {latePenalty > 0 ? (
             <div className="flex flex-col gap-0.5">
               <dt className="text-[11px] text-ink-muted">جریمه دیرکرد</dt>
               <dd className="font-bold text-danger-text tabular-nums">
                 {formatNumber(latePenalty)} تومان
               </dd>
             </div>
-          ) : null}
-          {waivedLateDays ? (
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-[11px] text-ink-muted">بخشودگی</dt>
-              <dd className="font-bold text-green-600 tabular-nums">
-                {toPersianDigits(waivedLateDays)} روز
-              </dd>
-            </div>
-          ) : null}
-        </dl>
+          </dl>
 
-        {daysOverdue > 0 && (
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field id="paid-at" label="تاریخ پرداخت" hint="خالی یعنی امروز">
+              {(control) => (
+                <JalaliDatePicker
+                  id={control.id}
+                  value={jalaliInputToIso(paidAt)}
+                  onChange={(iso) => setPaidAt(iso ? isoToJalaliInput(iso) : "")}
+                  maxDate={jalaliInputToIso(today)}
+                  portal={Boolean(portalTarget)}
+                  portalTarget={portalTarget ?? undefined}
+                  aria-describedby={control["aria-describedby"]}
+                />
+              )}
+            </Field>
+
             <Field
               id="waived-late-days"
               label="بخشودگی (روز)"
-              hint={
-                daysOverdue > 0
-                  ? `حداکثر ${toPersianDigits(daysOverdue)} روز دیرکرد قابل بخشش است.`
-                  : "این قسط دیرکردی ندارد."
-              }
+              hint={`حداکثر ${toPersianDigits(daysOverdue)} روز`}
               error={waiverError ?? undefined}
-              className="flex-1"
             >
               {(control) => (
                 <Input
@@ -222,60 +238,55 @@ export function PayInstallmentDialog({
                   dir="ltr"
                   placeholder="۰"
                   value={waiverInput}
-                  disabled={daysOverdue === 0 || calculating || pending}
+                  disabled={calculating || pending}
                   onChange={(event) => setWaiverInput(digitsOnly(event.target.value))}
                 />
               )}
             </Field>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              isLoading={calculating}
-
-              onClick={handleCalculate}
-              className="py-6"
-            >
-              محاسبه
-            </Button>
           </div>
-        )}
 
-        <ImageUploader
-          label="تصویر رسید پرداخت"
-          description="JPG، PNG یا WEBP — حداکثر ۵ مگابایت"
-          value={receipt}
-          onChange={setReceipt}
-        />
+          {calculating ? (
+            <p className="inline-flex items-center gap-2 text-[11px] text-ink-muted">
+              <Spinner /> در حال محاسبه مبلغ قابل پرداخت…
+            </p>
+          ) : null}
 
-        <Field
-          id="payment-description"
-          label="توضیحات پرداخت"
-          hint="اختیاری — حداکثر ۱۰۰۰ کاراکتر."
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              value={description}
-              maxLength={1000}
-              placeholder="مثلاً پرداخت نقدی در دفتر"
-              disabled={pending}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          )}
-        </Field>
+          <ImageUploader
+            label="تصویر رسید پرداخت (اختیاری)"
+            description="JPG، PNG یا WEBP — حداکثر ۵ مگابایت"
+            value={receipt}
+            onChange={setReceipt}
+          />
 
-        {error ? <Alert tone="error">{error}</Alert> : null}
+          <Field
+            id="payment-description"
+            label="توضیحات پرداخت"
+            hint="اختیاری — حداکثر ۱۰۰۰ کاراکتر."
+          >
+            {(control) => (
+              <Textarea
+                {...control}
+                value={description}
+                maxLength={1000}
+                placeholder="مثلاً پرداخت نقدی در دفتر"
+                disabled={pending}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            )}
+          </Field>
+
+          {error ? <Alert tone="error">{error}</Alert> : null}
+        </div>
       </div>
 
-      <div className="flex items-end justify-between gap-2 border-t border-line bg-surface-sunken px-6 py-4">
+      <div className="sticky bottom-0 flex flex-wrap items-end justify-between gap-3 border-t border-line bg-surface-sunken px-6 py-4">
         <div className="flex flex-col gap-0.5">
           <dt className="text-[11px] text-ink-muted">قابل پرداخت</dt>
           <dd className="font-bold text-ink tabular-nums">
             {formatNumber(payableAmount)} تومان
           </dd>
         </div>
-        <div>
+        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="secondary"

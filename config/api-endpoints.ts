@@ -28,6 +28,7 @@ export const apiEndpoints = {
 
   invoices: {
     create: "/invoice",
+    preview: "/invoice/preview",
     one: (invoiceId: string) => `/invoice/find/one/${encodeURIComponent(invoiceId)}`,
     search: "/invoice/search",
     resendSms: (invoiceId: string) =>
@@ -39,6 +40,7 @@ export const apiEndpoints = {
   installments: {
     search: "/installments/search",
     pay: "/installments/paid",
+    calculate: "/installments/calculate",
     one: (installmentId: string) => `/installments/${encodeURIComponent(installmentId)}`,
     update: (installmentId: string) =>
       `/installments/${encodeURIComponent(installmentId)}`,
@@ -86,12 +88,14 @@ export const bffEndpoints = {
 
   invoices: {
     create: "/api/invoices",
+    preview: "/api/invoices/preview",
     resendSms: (id: string) => `/api/invoices/${encodeURIComponent(id)}/resend-sms`,
     pdf: (id: string) => `/api/invoices/${encodeURIComponent(id)}/pdf`,
   },
 
   installments: {
     pay: "/api/installments/pay",
+    calculate: "/api/installments/calculate",
     one: (id: string) => `/api/installments/${encodeURIComponent(id)}`,
     update: (id: string) => `/api/installments/${encodeURIComponent(id)}`,
   },

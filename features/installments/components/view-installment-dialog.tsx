@@ -2,11 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import { Lightbox } from "@/components/ui/lightbox";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import { fileSrc } from "@/lib/files/url";
 import { formatJalaliDate } from "@/lib/format/date";
 import { formatNumber, toPersianDigits } from "@/lib/format/number";
@@ -18,6 +22,7 @@ type ViewInstallmentDialogProps = {
   installment: Installment;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  canEditDescription?: boolean;
 };
 
 function customerName(installment: Installment): string {
@@ -52,12 +57,17 @@ export function ViewInstallmentDialog({
   installment,
   open,
   onOpenChange,
+  canEditDescription = false,
 }: ViewInstallmentDialogProps) {
+  const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [detail, setDetail] = useState<Installment | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [descriptionDraft, setDescriptionDraft] = useState("");
+  const [savingDescription, setSavingDescription] = useState(false);
+  const [descriptionError, setDescriptionError] = useState<string | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -71,27 +81,56 @@ export function ViewInstallmentDialog({
     if (!open) return;
 
     let cancelled = false;
+    const timer = setTimeout(() => {
+      setLoading(true);
+      setError(null);
+      setDetail(null);
+      setDescriptionError(null);
 
-    void installmentsApi.getOne(installment._id).then((result) => {
-      if (cancelled) return;
+      void installmentsApi.getOne(installment._id).then((result) => {
+        if (cancelled) return;
 
-      if (!result.ok) {
-        setError(result.message);
-      } else {
-        setDetail(result.data);
-      }
+        if (!result.ok) {
+          setError(result.message);
+        } else {
+          setDetail(result.data);
+          setDescriptionDraft(result.data.paymentDescription ?? "");
+        }
 
-      setLoading(false);
-    });
+        setLoading(false);
+      });
+    }, 0);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [open, installment._id]);
 
   const data = detail ?? installment;
   const receiptSrc = fileSrc(detail?.paymentReceipt);
   const description = detail?.paymentDescription?.trim();
+
+  async function saveDescription() {
+    const next = descriptionDraft.trim();
+    setSavingDescription(true);
+    setDescriptionError(null);
+    const result = await installmentsApi.updatePaymentDescription(
+      installment._id,
+      next.length > 0 ? next : null,
+    );
+    setSavingDescription(false);
+
+    if (!result.ok) {
+      setDescriptionError(result.message);
+      return;
+    }
+
+    setDetail(result.data);
+    setDescriptionDraft(result.data.paymentDescription ?? "");
+    toast.success("توضیحات پرداخت به‌روزرسانی شد.");
+    router.refresh();
+  }
 
   return (
     <>
@@ -157,9 +196,43 @@ export function ViewInstallmentDialog({
 
               <div className="flex flex-col gap-1.5">
                 <h3 className="text-sm font-bold text-ink">توضیحات پرداخت</h3>
-                <p className="rounded-field border border-line bg-surface px-4 py-3 text-xs leading-6 whitespace-pre-wrap text-ink">
-                  {description || "—"}
-                </p>
+                {canEditDescription ? (
+                  <div className="flex flex-col gap-2">
+                    <Field
+                      id="payment-description-view"
+                      label="توضیحات"
+                      hint="فقط توضیحات قابل ویرایش است."
+                    >
+                      {(control) => (
+                        <Textarea
+                          {...control}
+                          value={descriptionDraft}
+                          maxLength={1000}
+                          onChange={(e) => setDescriptionDraft(e.target.value)}
+                          disabled={savingDescription}
+                        />
+                      )}
+                    </Field>
+                    {descriptionError ? (
+                      <Alert tone="error">{descriptionError}</Alert>
+                    ) : null}
+                    <div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        isLoading={savingDescription}
+                        onClick={() => void saveDescription()}
+                      >
+                        ذخیره توضیحات
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="rounded-field border border-line bg-surface px-4 py-3 text-xs leading-6 whitespace-pre-wrap text-ink">
+                    {description || "—"}
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-col gap-1.5">

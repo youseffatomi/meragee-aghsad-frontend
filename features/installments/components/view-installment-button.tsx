@@ -9,10 +9,14 @@ import { ViewInstallmentDialog } from "./view-installment-dialog";
 
 type ViewInstallmentButtonProps = {
   installment: Installment;
+  canEditDescription?: boolean;
 };
 
 /** Opens the read-only detail of a settled installment. */
-export function ViewInstallmentButton({ installment }: ViewInstallmentButtonProps) {
+export function ViewInstallmentButton({
+  installment,
+  canEditDescription = false,
+}: ViewInstallmentButtonProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -33,6 +37,7 @@ export function ViewInstallmentButton({ installment }: ViewInstallmentButtonProp
           installment={installment}
           open={open}
           onOpenChange={setOpen}
+          canEditDescription={canEditDescription}
         />
       ) : null}
     </>
