@@ -12,7 +12,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { JalaliDatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
-import { isoToJalaliInput, jalaliInputToIso, todayJalaliInput } from "@/lib/date/range";
+import {
+  isoToJalaliInput,
+  jalaliInputToIso,
+  todayJalaliInput,
+} from "@/lib/date/range";
 import { digitsOnly, formatNumber, toPersianDigits } from "@/lib/format/number";
 import type { Installment, InstallmentFinancials } from "@/types/domain";
 import { installmentsApi } from "../client-api";
@@ -26,7 +30,8 @@ type PayInstallmentDialogProps = {
 function customerName(installment: Installment): string {
   if (typeof installment.user === "string" || !installment.user) return "—";
   return (
-    `${installment.user.name ?? ""} ${installment.user.lastName ?? ""}`.trim() || "—"
+    `${installment.user.name ?? ""} ${installment.user.lastName ?? ""}`.trim() ||
+    "—"
   );
 }
 
@@ -56,7 +61,9 @@ export function PayInstallmentDialog({
   const daysOverdue = preview?.daysOverdue ?? installment.daysOverdue ?? 0;
   const latePenalty = preview?.latePenalty ?? installment.latePenalty ?? 0;
   const payableAmount =
-    preview?.payableAmount ?? installment.payableAmount ?? installment.amountWithInterest;
+    preview?.payableAmount ??
+    installment.payableAmount ??
+    installment.amountWithInterest;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -165,23 +172,30 @@ export function PayInstallmentDialog({
       }}
       className="m-auto w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-line bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
     >
-      <div ref={setPortalTarget} className="max-h-[min(85dvh,44rem)] overflow-y-auto p-6">
+      <div
+        ref={setPortalTarget}
+        className="max-h-[min(85dvh,44rem)] overflow-y-auto p-6"
+      >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <h2 className="text-base font-black text-ink">ثبت پرداخت قسط</h2>
             <p className="text-xs leading-6 text-ink-muted">
-              تاریخ پرداخت و رسید اختیاری هستند. مبنای محاسبه، پاسخ بک‌اند است.
+              تاریخ پرداخت و رسید اختیاری هستند
             </p>
           </div>
 
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-field bg-surface-sunken px-4 py-3 text-xs">
             <div className="flex flex-col gap-0.5">
               <dt className="text-[11px] text-ink-muted">مشتری</dt>
-              <dd className="font-bold text-ink">{customerName(installment)}</dd>
+              <dd className="font-bold text-ink">
+                {customerName(installment)}
+              </dd>
             </div>
             <div className="flex flex-col gap-0.5">
               <dt className="text-[11px] text-ink-muted">شماره قسط</dt>
-              <dd className="font-bold text-ink">{toPersianDigits(installment.no)}</dd>
+              <dd className="font-bold text-ink">
+                {toPersianDigits(installment.no)}
+              </dd>
             </div>
             <div className="flex flex-col gap-0.5">
               <dt className="text-[11px] text-ink-muted">سررسید</dt>
@@ -215,7 +229,9 @@ export function PayInstallmentDialog({
                 <JalaliDatePicker
                   id={control.id}
                   value={jalaliInputToIso(paidAt)}
-                  onChange={(iso) => setPaidAt(iso ? isoToJalaliInput(iso) : "")}
+                  onChange={(iso) =>
+                    setPaidAt(iso ? isoToJalaliInput(iso) : "")
+                  }
                   maxDate={jalaliInputToIso(today)}
                   portal={Boolean(portalTarget)}
                   portalTarget={portalTarget ?? undefined}
@@ -239,7 +255,9 @@ export function PayInstallmentDialog({
                   placeholder="۰"
                   value={waiverInput}
                   disabled={calculating || pending}
-                  onChange={(event) => setWaiverInput(digitsOnly(event.target.value))}
+                  onChange={(event) =>
+                    setWaiverInput(digitsOnly(event.target.value))
+                  }
                 />
               )}
             </Field>
@@ -296,7 +314,12 @@ export function PayInstallmentDialog({
           >
             انصراف
           </Button>
-          <Button type="button" size="sm" isLoading={pending} onClick={handlePay}>
+          <Button
+            type="button"
+            size="sm"
+            isLoading={pending}
+            onClick={handlePay}
+          >
             ثبت پرداخت
           </Button>
         </div>

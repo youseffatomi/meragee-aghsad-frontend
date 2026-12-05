@@ -20,9 +20,17 @@ import { WizardStepper } from "@/components/ui/wizard-stepper";
 import { routes } from "@/config/routes";
 import { validation } from "@/config/validation";
 import { installmentsApi } from "@/features/installments/client-api";
-import { isoToJalaliInput, jalaliInputToIso, todayJalaliInput } from "@/lib/date/range";
+import {
+  isoToJalaliInput,
+  jalaliInputToIso,
+  todayJalaliInput,
+} from "@/lib/date/range";
 import { digitsOnly, formatNumber, toPersianDigits } from "@/lib/format/number";
-import type { InstallmentFinancials, InvoicePreview, User } from "@/types/domain";
+import type {
+  InstallmentFinancials,
+  InvoicePreview,
+  User,
+} from "@/types/domain";
 import { invoicesApi } from "../client-api";
 import {
   emptyPledge,
@@ -88,7 +96,9 @@ function numericValue(value: string): number {
 
 function previewInputFrom(values: CreateInvoiceInput) {
   return {
-    products: (values.products ?? []).map((p) => ({ price: Number(p?.price) || 0 })),
+    products: (values.products ?? []).map((p) => ({
+      price: Number(p?.price) || 0,
+    })),
     downPayment: Number(values.downPayment) || 0,
     start_date: values.start_date || "",
     installmentCount: Number(values.installmentCount) || 0,
@@ -119,7 +129,10 @@ export function CreateInvoiceWizard() {
     defaultValues: defaultValues(),
   });
 
-  const productsArray = useFieldArray({ control: form.control, name: "products" });
+  const productsArray = useFieldArray({
+    control: form.control,
+    name: "products",
+  });
   const pledgeArray = useFieldArray({ control: form.control, name: "pledge" });
 
   const { errors, isSubmitting } = form.formState;
@@ -127,7 +140,8 @@ export function CreateInvoiceWizard() {
   const watchedProducts = values.products ?? [];
   const watchedPledges = values.pledge ?? [];
   const total = watchedProducts.reduce(
-    (sum, product) => sum + (Number.isFinite(product?.price) ? product.price : 0),
+    (sum, product) =>
+      sum + (Number.isFinite(product?.price) ? product.price : 0),
     0,
   );
 
@@ -136,7 +150,8 @@ export function CreateInvoiceWizard() {
     () => previewKey(currentPreviewInput),
     [currentPreviewInput],
   );
-  const previewReady = Boolean(preview) && previewKeyState === currentPreviewKey;
+  const previewReady =
+    Boolean(preview) && previewKeyState === currentPreviewKey;
   const today = todayJalaliInput();
 
   const loadPreview = useCallback(
@@ -209,7 +224,10 @@ export function CreateInvoiceWizard() {
         paymentReceipt: null,
         paymentDescription: "",
       };
-      return { ...prev, [no]: { ...current, ...patch, error: patch.error ?? null } };
+      return {
+        ...prev,
+        [no]: { ...current, ...patch, error: patch.error ?? null },
+      };
     });
   }
 
@@ -308,7 +326,9 @@ export function CreateInvoiceWizard() {
 
   async function next() {
     if (step < 4) {
-      const valid = await form.trigger(STEP_FIELDS[step], { shouldFocus: true });
+      const valid = await form.trigger(STEP_FIELDS[step], {
+        shouldFocus: true,
+      });
       if (!valid) return;
     }
 
@@ -368,14 +388,21 @@ export function CreateInvoiceWizard() {
         hasError = true;
       }
       const days = draft.financials?.daysOverdue;
-      if (draft.waivedLateDays != null && days != null && draft.waivedLateDays > days) {
+      if (
+        draft.waivedLateDays != null &&
+        days != null &&
+        draft.waivedLateDays > days
+      ) {
         nextDecisions[no] = {
           ...draft,
           error: `بخشودگی نمی‌تواند بیشتر از ${toPersianDigits(days)} روز دیرکرد باشد.`,
         };
         hasError = true;
       }
-      if (!draft.paid && (draft.paymentReceipt || draft.paymentDescription.trim())) {
+      if (
+        !draft.paid &&
+        (draft.paymentReceipt || draft.paymentDescription.trim())
+      ) {
         nextDecisions[no] = {
           ...draft,
           error: "برای ثبت رسید یا توضیحات، قسط را پرداخت‌شده کنید.",
@@ -394,8 +421,12 @@ export function CreateInvoiceWizard() {
       .map(({ no, d }) => ({
         no,
         ...(d.paid && d.paidAt ? { paidAt: d.paidAt } : {}),
-        ...(d.waivedLateDays != null ? { waivedLateDays: d.waivedLateDays } : {}),
-        ...(d.paid && d.paymentReceipt ? { paymentReceipt: d.paymentReceipt } : {}),
+        ...(d.waivedLateDays != null
+          ? { waivedLateDays: d.waivedLateDays }
+          : {}),
+        ...(d.paid && d.paymentReceipt
+          ? { paymentReceipt: d.paymentReceipt }
+          : {}),
         ...(d.paid && d.paymentDescription.trim()
           ? { paymentDescription: d.paymentDescription.trim() }
           : {}),
@@ -407,7 +438,7 @@ export function CreateInvoiceWizard() {
 
     if (!previewReady || !preview) {
       setStep(4);
-      setFormError("ابتدا برنامه اقساط را از بک‌اند دریافت کنید.");
+      setFormError("ابتدا برنامه اقساط را از ‌اند دریافت کنید.");
       await loadPreview(previewInputFrom(formValues));
       return;
     }
@@ -437,7 +468,10 @@ export function CreateInvoiceWizard() {
           targetStep = Math.min(targetStep, 5);
           continue;
         }
-        form.setError(field as Path<CreateInvoiceInput>, { type: "server", message });
+        form.setError(field as Path<CreateInvoiceInput>, {
+          type: "server",
+          message,
+        });
         targetStep = Math.min(targetStep, stepForField(field));
       }
       if (result.fieldErrors.length > 0) setStep(targetStep);
@@ -482,7 +516,12 @@ export function CreateInvoiceWizard() {
         ) : null}
 
         {step === 2 ? (
-          <StepInvoiceInfo form={form} errors={errors} values={values} total={total} />
+          <StepInvoiceInfo
+            form={form}
+            errors={errors}
+            values={values}
+            total={total}
+          />
         ) : null}
 
         {step === 3 ? (
@@ -512,7 +551,10 @@ export function CreateInvoiceWizard() {
             onOpenDecision={setActiveDecisionNo}
             onCloseDecision={() => setActiveDecisionNo(null)}
             onSaveDecision={(no, draft) => {
-              setDecisions((prev) => ({ ...prev, [no]: { ...draft, error: null } }));
+              setDecisions((prev) => ({
+                ...prev,
+                [no]: { ...draft, error: null },
+              }));
               const row = preview?.installments.find((i) => i.no === no);
               if (row) scheduleCalculate(no, draft);
             }}
@@ -591,7 +633,10 @@ function StepCustomer({
   errors,
   selectedUser,
   setSelectedUser,
-}: FormProps & { selectedUser: User | null; setSelectedUser: (u: User | null) => void }) {
+}: FormProps & {
+  selectedUser: User | null;
+  setSelectedUser: (u: User | null) => void;
+}) {
   return (
     <div className="flex flex-col gap-5">
       <header>
@@ -618,7 +663,9 @@ function StepProducts({
   productsArray,
   watchedProducts,
 }: FormProps & {
-  productsArray: ReturnType<typeof useFieldArray<CreateInvoiceInput, "products">>;
+  productsArray: ReturnType<
+    typeof useFieldArray<CreateInvoiceInput, "products">
+  >;
   watchedProducts: CreateInvoiceInput["products"];
 }) {
   return (
@@ -770,12 +817,11 @@ function StepInvoiceInfo({
     <div className="flex flex-col gap-5">
       <header>
         <h2 className="text-sm font-bold text-ink">مشخصات فاکتور</h2>
-        <p className="mt-1 text-xs text-ink-muted">
-          برنامه اقساط در مرحله بعد از بک‌اند دریافت می‌شود.
-        </p>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-field border border-brand-200 bg-brand-50 px-4 py-3">
-        <span className="text-xs font-medium text-ink-muted">مبلغ کل محصولات</span>
+        <span className="text-xs font-medium text-ink-muted">
+          مبلغ کل محصولات
+        </span>
         <strong className="text-base font-bold text-ink tabular-nums">
           {formatNumber(total)}{" "}
           <span className="text-xs font-medium text-ink-muted">تومان</span>
@@ -813,7 +859,9 @@ function StepInvoiceInfo({
           {(control) => (
             <Input
               {...control}
-              {...form.register("installmentCount", { setValueAs: numericValue })}
+              {...form.register("installmentCount", {
+                setValueAs: numericValue,
+              })}
               type="number"
               min={validation.invoice.installmentCount.min}
               max={validation.invoice.installmentCount.max}
@@ -1033,7 +1081,9 @@ function StepPreview({
           </div>
         </>
       ) : (
-        <p className="text-xs text-ink-muted">برنامه اقساط هنوز دریافت نشده است.</p>
+        <p className="text-xs text-ink-muted">
+          برنامه اقساط هنوز دریافت نشده است.
+        </p>
       )}
     </div>
   );
@@ -1058,9 +1108,11 @@ function StepDecisions({
   onSaveDecision: (no: number, draft: DecisionDraft) => void;
   onClearDecision: (no: number) => void;
 }) {
-  if (!preview) return <Alert tone="error">ابتدا برنامه اقساط را دریافت کنید.</Alert>;
+  if (!preview)
+    return <Alert tone="error">ابتدا برنامه اقساط را دریافت کنید.</Alert>;
 
-  const activeRow = preview.installments.find((i) => i.no === activeDecisionNo) ?? null;
+  const activeRow =
+    preview.installments.find((i) => i.no === activeDecisionNo) ?? null;
   const activeDraft = activeRow ? decisions[activeRow.no] : undefined;
 
   return (
@@ -1068,8 +1120,8 @@ function StepDecisions({
       <header>
         <h2 className="text-sm font-bold text-ink">تصمیم پرداخت</h2>
         <p className="mt-1 text-xs text-ink-muted">
-          اقساط را در جدول بررسی کنید. برای ثبت پرداخت یا بخشودگی، از دکمه عملیات مودال را
-          باز کنید.
+          اقساط را در جدول بررسی کنید. برای ثبت پرداخت یا بخشودگی، از دکمه
+          عملیات مودال را باز کنید.
         </p>
       </header>
 
@@ -1087,8 +1139,11 @@ function StepDecisions({
           <tbody>
             {preview.installments.map((row) => {
               const draft = decisions[row.no];
-              const payable = draft?.financials?.payableAmount ?? row.amountWithInterest;
-              const hasDecision = Boolean(draft?.paid || draft?.waivedLateDays != null);
+              const payable =
+                draft?.financials?.payableAmount ?? row.amountWithInterest;
+              const hasDecision = Boolean(
+                draft?.paid || draft?.waivedLateDays != null,
+              );
               return (
                 <tr key={row.no} className="border-t border-line align-top">
                   <td className="py-3 pe-3 font-bold text-ink tabular-nums">
@@ -1208,7 +1263,9 @@ function InstallmentDecisionDialog({
   const showWaiver = row.isPast || (daysOverdue ?? 0) > 0;
   const payableAmount = fin?.payableAmount ?? row.amountWithInterest;
   const latePenalty = fin?.latePenalty ?? 0;
-  const hasExistingDecision = Boolean(draft?.paid || draft?.waivedLateDays != null);
+  const hasExistingDecision = Boolean(
+    draft?.paid || draft?.waivedLateDays != null,
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -1225,7 +1282,11 @@ function InstallmentDecisionDialog({
         .then((result) => {
           if (reqId !== calcReq.current) return;
           if (!result.ok) {
-            setLocal((prev) => ({ ...prev, loading: false, error: result.message }));
+            setLocal((prev) => ({
+              ...prev,
+              loading: false,
+              error: result.message,
+            }));
             return;
           }
           setLocal((prev) => {
@@ -1303,22 +1364,24 @@ function InstallmentDecisionDialog({
       }}
       className="m-auto w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-line bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
     >
-      <div ref={setPortalTarget} className="max-h-[min(85dvh,44rem)] overflow-y-auto p-6">
+      <div
+        ref={setPortalTarget}
+        className="max-h-[min(85dvh,44rem)] overflow-y-auto p-6"
+      >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <h2 className="text-base font-black text-ink">
               {hasExistingDecision ? "ویرایش پرداخت" : "ثبت پرداخت"} قسط{" "}
               {toPersianDigits(row.no)}
             </h2>
-            <p className="text-xs leading-6 text-ink-muted">
-              با تغییر تاریخ یا بخشودگی، مبلغ قابل پرداخت از بک‌اند به‌روزرسانی می‌شود.
-            </p>
           </div>
 
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-field bg-surface-sunken px-4 py-3 text-xs">
             <div className="flex flex-col gap-0.5">
               <dt className="text-[11px] text-ink-muted">سررسید</dt>
-              <dd className="font-bold text-ink">{toPersianDigits(row.dueDateJalaly)}</dd>
+              <dd className="font-bold text-ink">
+                {toPersianDigits(row.dueDateJalaly)}
+              </dd>
             </div>
             <div className="flex flex-col gap-0.5">
               <dt className="text-[11px] text-ink-muted">مبلغ با سود</dt>
@@ -1379,11 +1442,15 @@ function InstallmentDecisionDialog({
                     dir="ltr"
                     placeholder="۰"
                     value={
-                      local.waivedLateDays == null ? "" : String(local.waivedLateDays)
+                      local.waivedLateDays == null
+                        ? ""
+                        : String(local.waivedLateDays)
                     }
                     onChange={(e) => {
                       const raw = digitsOnly(e.target.value);
-                      updateLocal({ waivedLateDays: raw === "" ? null : Number(raw) });
+                      updateLocal({
+                        waivedLateDays: raw === "" ? null : Number(raw),
+                      });
                     }}
                   />
                 )}
@@ -1401,7 +1468,9 @@ function InstallmentDecisionDialog({
             label="تصویر رسید پرداخت (اختیاری)"
             description="JPG، PNG یا WEBP — حداکثر ۵ مگابایت"
             value={local.paymentReceipt ? [local.paymentReceipt] : []}
-            onChange={(next) => updateLocal({ paymentReceipt: next[0] ?? null })}
+            onChange={(next) =>
+              updateLocal({ paymentReceipt: next[0] ?? null })
+            }
           />
           <Field
             id={`modal-desc-${row.no}`}
@@ -1413,7 +1482,9 @@ function InstallmentDecisionDialog({
                 {...control}
                 value={local.paymentDescription}
                 maxLength={1000}
-                onChange={(e) => updateLocal({ paymentDescription: e.target.value })}
+                onChange={(e) =>
+                  updateLocal({ paymentDescription: e.target.value })
+                }
               />
             )}
           </Field>
@@ -1443,7 +1514,12 @@ function InstallmentDecisionDialog({
           >
             انصراف
           </Button>
-          <Button type="button" size="sm" isLoading={local.loading} onClick={handleSave}>
+          <Button
+            type="button"
+            size="sm"
+            isLoading={local.loading}
+            onClick={handleSave}
+          >
             ذخیره پرداخت
           </Button>
         </div>
@@ -1480,7 +1556,9 @@ function StepReview({
         <ReviewItem
           label="مشتری"
           value={
-            selectedUser ? `${selectedUser.name} ${selectedUser.lastName}`.trim() : "—"
+            selectedUser
+              ? `${selectedUser.name} ${selectedUser.lastName}`.trim()
+              : "—"
           }
         />
         <ReviewItem
@@ -1498,13 +1576,22 @@ function StepReview({
             preview?.installmentCount ?? values.installmentCount ?? 0,
           )}
         />
-        <ReviewItem label="مبلغ کل" value={formatNumber(preview?.totalAmount ?? 0)} />
+        <ReviewItem
+          label="مبلغ کل"
+          value={formatNumber(preview?.totalAmount ?? 0)}
+        />
         <ReviewItem
           label="پیش‌پرداخت"
           value={formatNumber(preview?.downPayment ?? values.downPayment ?? 0)}
         />
-        <ReviewItem label="اقساط پرداخت‌شده" value={toPersianDigits(paidCount)} />
-        <ReviewItem label="اقساط دارای بخشودگی" value={toPersianDigits(waivedCount)} />
+        <ReviewItem
+          label="اقساط پرداخت‌شده"
+          value={toPersianDigits(paidCount)}
+        />
+        <ReviewItem
+          label="اقساط دارای بخشودگی"
+          value={toPersianDigits(waivedCount)}
+        />
       </dl>
       {preview ? (
         <div className="overflow-x-auto">
@@ -1530,7 +1617,9 @@ function StepReview({
                       {toPersianDigits(row.dueDateJalaly)}
                     </td>
                     <td className="py-2 pe-3 text-ink tabular-nums">
-                      {formatNumber(fin?.payableAmount ?? row.amountWithInterest)}
+                      {formatNumber(
+                        fin?.payableAmount ?? row.amountWithInterest,
+                      )}
                     </td>
                     <td className="py-2 text-ink-muted">
                       {d?.paid
