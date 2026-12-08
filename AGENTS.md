@@ -70,14 +70,16 @@ On failure the envelope is `success: false`, `data: null`, with a code in `error
 | HTTP | `errorCode`             | Meaning                                                                |
 | ---- | ----------------------- | ---------------------------------------------------------------------- |
 | 400  | `BAD_REQUEST`           | invalid input / validation; `errorDetails` is a `{ field, message }[]` |
-| 400  | `ERROR_OTP_INVALID`     | `verify-otp`: wrong OTP                                                |
+| 400  | `ERROR_OTP_INVALID`     | `verify-otp`: wrong or expired OTP                                     |
 | 400  | `ERROR_TOKEN_REQUIRED`  | `refresh`: refresh token missing or invalid                            |
 | 401  | `UNAUTHORIZED`          | missing or invalid bearer token                                        |
-| 401  | `INVALID_CREDENTIALS`   | `send-otp`: phone number not registered                                |
+| 401  | `INVALID_CREDENTIALS`   | `send-otp`: unknown phone **or** non-staff account (same response)     |
 | 403  | `FORBIDDEN`             | role not allowed for the route                                         |
+| 403  | `LOGIN_NOT_ALLOWED`     | `verify-otp`: the account may not use the panel                        |
 | 404  | `NOT_FOUND`             | resource not found (e.g. invoice)                                      |
 | 404  | `USER_NOT_FOUND`        | user not found                                                         |
-| 429  | `TOO_MANY_REQUESTS`     | `send-otp` rate limited                                                |
+| 429  | `TOO_MANY_REQUESTS`     | per-IP rate limit on `send-otp` / `verify-otp`                         |
+| 429  | `ERROR_OTP_LOCKED`      | 5 failed OTP attempts; the phone is locked for 15 minutes              |
 | 500  | `INTERNAL_SERVER_ERROR` | server error                                                           |
 
 Validation example (400):
@@ -112,7 +114,7 @@ Validation example (400):
 | Method | Path                              | Access                          | Request                                                             | Responses                                                          |
 | ------ | --------------------------------- | ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | POST   | `/auth/login/send-otp`            | public                          | `{ phoneNumber }` (≥10)                                             | 200 (`null`); 400; 401 `INVALID_CREDENTIALS`; 429; 500             |
-| POST   | `/auth/login/verify-otp`          | public                          | `{ phoneNumber (≥10), otp (4) }`                                    | 200 (`AuthTokens`); 400 `ERROR_OTP_INVALID`; 500                   |
+| POST   | `/auth/login/verify-otp`          | public                          | `{ phoneNumber (≥10), otp (6) }`                                    | 200 (`AuthTokens`); 400 `ERROR_OTP_INVALID`; 429 `ERROR_OTP_LOCKED`; 500 |
 | POST   | `/auth/refresh`                   | public                          | `{ refreshToken }`                                                  | 200 (`AuthTokens`); 400 `ERROR_TOKEN_REQUIRED`; 404; 500           |
 | GET    | `/users/find/me`                  | any                             | —                                                                   | 200 (`User`); 401; 404 `USER_NOT_FOUND`; 500                       |
 | GET    | `/users/find/one/{id}`            | SUPER_ADMIN, SELLER             | path `id`                                                           | 200 (`User`); 401; 403; 404 `USER_NOT_FOUND`; 500                  |
@@ -147,7 +149,8 @@ Validation example (400):
 ### Behaviors & gotchas
 
 - `SUPER_ADMIN` reaches every route. `SELLER` reaches users, products, invoice reads, and resend-sms. `ACCOUNTANT` can read products, reports, and invoices. `USER` is a customer account: it is rejected at login and only opens the public invoice link.
-- `send-otp` only works for a phone number **already registered** (otherwise 401 `INVALID_CREDENTIALS`); OTP sending is rate limited (429).
+- `send-otp` only works for a registered **staff** phone. An unknown phone and a non-staff account get the exact same `401 INVALID_CREDENTIALS`, so the endpoint cannot be used to enumerate accounts. OTP sending is rate limited per IP (429).
+- OTP codes are **6 digits**. After 5 failed `verify-otp` attempts the phone is locked for 15 minutes (`429 ERROR_OTP_LOCKED`), even if a correct code arrives; resending does not reset the counter or the lock. The lock and the send counter live in Redis, separate from the code itself.
 - `installments/paid` only succeeds when the installment is `status=pending` **and** `paymentReceipt=null`; it sets `paidAt` and moves the receipt file from `uploads/temp` to the main uploads folder.
 - `file/send`: the multipart field must be named exactly `file`; only `image/jpeg`, `image/png`, `image/webp`; max 5 MB. Validation failures carry a string `errorDetails` (no file / too large / invalid format).
 - `file/delete`: 400 if the temp file is missing or already deleted.

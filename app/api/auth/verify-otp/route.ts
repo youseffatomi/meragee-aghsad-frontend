@@ -3,6 +3,7 @@ import { landingPathFor } from "@/config/navigation";
 import { isStaffRole, permissionsFor } from "@/config/permissions";
 import { verifyOtpSchema } from "@/features/auth/schemas";
 import { apiClient } from "@/lib/api/client";
+import { bffForwardHeaders } from "@/lib/api/client-ip";
 import { ApiError } from "@/lib/api/errors";
 import { readJson, routeHandler } from "@/lib/api/route-handler";
 import { setSessionCookies } from "@/lib/auth/cookies";
@@ -20,7 +21,11 @@ import type { User } from "@/types/domain";
 export const POST = routeHandler(async (request) => {
   const body = await readJson(request, verifyOtpSchema);
 
-  const tokens = await apiClient.post<AuthTokens>(apiEndpoints.auth.verifyOtp, body);
+  const tokens = await apiClient.post<AuthTokens>(
+    apiEndpoints.auth.verifyOtp,
+    body,
+    { headers: bffForwardHeaders(request) },
+  );
   const me = await apiClient.get<User>(apiEndpoints.users.me, { token: tokens.access });
 
   // Customers (`USER`) have no panel. Reject before the session cookies are

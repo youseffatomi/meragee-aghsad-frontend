@@ -12,7 +12,7 @@ export const validation = {
   },
 
   otp: {
-    length: 4,
+    length: 6,
   },
 
   nationalId: {

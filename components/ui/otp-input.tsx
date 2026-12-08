@@ -128,7 +128,7 @@ export function OtpInput({
   }
 
   return (
-    <div dir="ltr" className="flex justify-center gap-2 sm:gap-3">
+    <div dir="ltr" className="flex justify-center gap-1.5 sm:gap-2">
       {slots.map((slot, index) => (
         <input
           key={index}
@@ -149,7 +149,7 @@ export function OtpInput({
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           className={cn(
-            "size-12 rounded-field border bg-surface text-center text-lg font-medium text-ink sm:size-14",
+            "size-10 rounded-field border bg-surface text-center text-base font-medium text-ink sm:size-12 sm:text-lg",
             "transition-[border-color,box-shadow] duration-150 outline-none",
             "border-line focus:border-brand-600 focus:ring-4 focus:ring-brand-500/15",
             "disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-ink-muted",

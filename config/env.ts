@@ -12,11 +12,16 @@ import { z } from "zod";
 const envSchema = z.object({
   API_BASE_URL: z.url({ error: "API_BASE_URL must be an absolute URL" }),
   BASE_URL: z.url({ error: "BASE_URL must be an absolute URL" }),
+  /** Signs the Next -> backend hop; must match the backend's value. */
+  BFF_SHARED_SECRET: z
+    .string()
+    .min(32, { error: "BFF_SHARED_SECRET must be at least 32 characters" }),
 });
 
 const parsed = envSchema.safeParse({
   API_BASE_URL: process.env.API_BASE_URL,
   BASE_URL: process.env.BASE_URL,
+  BFF_SHARED_SECRET: process.env.BFF_SHARED_SECRET,
 });
 
 if (!parsed.success) {

@@ -30,6 +30,8 @@ export type RequestOptions = {
   keepEmpty?: readonly string[];
   /** The raw token. It already carries a `Bearer ` prefix; we never add a second. */
   token?: string | null;
+  /** Extra request headers. Used to sign the hop and forward the visitor's IP. */
+  headers?: Record<string, string>;
   signal?: AbortSignal;
 };
 
@@ -63,7 +65,10 @@ async function request<T>(
   body: unknown,
   options: RequestOptions,
 ): Promise<T> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    ...options.headers,
+  };
   const isFormData = body instanceof FormData;
 
   if (body !== undefined && !isFormData) {

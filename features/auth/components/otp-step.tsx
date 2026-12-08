@@ -17,9 +17,9 @@ import { otpSchema, type OtpInput as OtpValues } from "../schemas";
  * Step two: the code.
  *
  * Submitting happens on its own once the last box is filled — asking a user to
- * type four digits and then hunt for a button is friction for no reason. The
+ * type the code and then hunt for a button is friction for no reason. The
  * button stays for the case where the code was filled by a paste that the form
- * could not auto-submit.
+ * could not auto-submit. The number of boxes comes from `config/validation.ts`.
  */
 
 const RESEND_SECONDS = 120;

@@ -12,11 +12,16 @@ import type { ActionFailure } from "@/types/result";
  */
 const ERROR_CODE_MESSAGES: Record<string, string> = {
   BAD_REQUEST: messages.errors.validation,
-  INVALID_CREDENTIALS: "این شماره در سامانه ثبت نشده است.",
+  // Deliberately vague: the backend returns this for both an unknown phone and
+  // a non-staff account, so the wording must not tell them apart.
+  INVALID_CREDENTIALS: "شماره موبایل یا اطلاعات ورود معتبر نیست.",
   ERROR_OTP_INVALID: "کد واردشده نادرست است.",
+  ERROR_OTP_LOCKED:
+    "به دلیل تلاش‌های ناموفق زیاد، ورود با این شماره موقتاً قفل شده است. کمی بعد دوباره تلاش کنید.",
   ERROR_TOKEN_REQUIRED: messages.errors.unauthorized,
   UNAUTHORIZED: messages.errors.unauthorized,
   FORBIDDEN: messages.errors.forbidden,
+  LOGIN_NOT_ALLOWED: "ورود شما به پنل مدیریت مجاز نیست.",
   NOT_FOUND: messages.errors.notFound,
   USER_NOT_FOUND: messages.errors.notFound,
   USER_HAS_INVOICES: messages.errors.userHasInvoices,
