@@ -17,7 +17,7 @@ const ERROR_CODE_MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: "شماره موبایل یا اطلاعات ورود معتبر نیست.",
   ERROR_OTP_INVALID: "کد واردشده نادرست است.",
   ERROR_OTP_LOCKED:
-    "به دلیل تلاش‌های ناموفق زیاد، ورود با این شماره موقتاً قفل شده است. کمی بعد دوباره تلاش کنید.",
+    "به دلیل تلاش‌های ناموفق زیاد ، ورود موقتاً قفل شده است. کمی بعد دوباره تلاش کنید.",
   ERROR_TOKEN_REQUIRED: messages.errors.unauthorized,
   UNAUTHORIZED: messages.errors.unauthorized,
   FORBIDDEN: messages.errors.forbidden,

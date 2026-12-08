@@ -79,7 +79,7 @@ On failure the envelope is `success: false`, `data: null`, with a code in `error
 | 404  | `NOT_FOUND`             | resource not found (e.g. invoice)                                      |
 | 404  | `USER_NOT_FOUND`        | user not found                                                         |
 | 429  | `TOO_MANY_REQUESTS`     | per-IP rate limit on `send-otp` / `verify-otp`                         |
-| 429  | `ERROR_OTP_LOCKED`      | 5 failed OTP attempts; the phone is locked for 15 minutes              |
+| 429  | `ERROR_OTP_LOCKED`      | 5 failed OTP attempts from this IP; locked for 15 minutes            |
 | 500  | `INTERNAL_SERVER_ERROR` | server error                                                           |
 
 Validation example (400):
@@ -150,7 +150,7 @@ Validation example (400):
 
 - `SUPER_ADMIN` reaches every route. `SELLER` reaches users, products, invoice reads, and resend-sms. `ACCOUNTANT` can read products, reports, and invoices. `USER` is a customer account: it is rejected at login and only opens the public invoice link.
 - `send-otp` only works for a registered **staff** phone. An unknown phone and a non-staff account get the exact same `401 INVALID_CREDENTIALS`, so the endpoint cannot be used to enumerate accounts. OTP sending is rate limited per IP (429).
-- OTP codes are **6 digits**. After 5 failed `verify-otp` attempts the phone is locked for 15 minutes (`429 ERROR_OTP_LOCKED`), even if a correct code arrives; resending does not reset the counter or the lock. The lock and the send counter live in Redis, separate from the code itself.
+- OTP codes are **6 digits**. After 5 failed `verify-otp` attempts from one visitor IP, that IP is locked for 15 minutes (`429 ERROR_OTP_LOCKED`) and the code is invalidated; the number itself stays usable from other addresses, so an attacker cannot lock an account out. A global cap invalidates the code after too many failures across IPs. Resending does not reset the counter or the lock. The counters live in Redis, separate from the code itself.
 - `installments/paid` only succeeds when the installment is `status=pending` **and** `paymentReceipt=null`; it sets `paidAt` and moves the receipt file from `uploads/temp` to the main uploads folder.
 - `file/send`: the multipart field must be named exactly `file`; only `image/jpeg`, `image/png`, `image/webp`; max 5 MB. Validation failures carry a string `errorDetails` (no file / too large / invalid format).
 - `file/delete`: 400 if the temp file is missing or already deleted.
