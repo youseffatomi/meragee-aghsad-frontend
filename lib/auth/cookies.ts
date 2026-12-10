@@ -32,8 +32,12 @@ export async function setSessionCookies(tokens: AuthTokens): Promise<void> {
 export async function clearSessionCookies(): Promise<void> {
   const store = await cookies();
 
-  store.delete(SESSION_COOKIES.access);
-  store.delete(SESSION_COOKIES.refresh);
+  // The path has to be repeated here. Without it the browser scopes the
+  // deletion to the *current* directory (`/api/auth` for the logout handler)
+  // and never removes the cookie that was written with `Path=/`.
+  for (const name of [SESSION_COOKIES.access, SESSION_COOKIES.refresh]) {
+    store.delete({ name, path: SESSION_COOKIE_BASE.path });
+  }
 }
 
 export type SessionCookies = {

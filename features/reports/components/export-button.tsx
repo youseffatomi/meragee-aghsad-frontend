@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { bffEndpoints } from "@/config/api-endpoints";
+import { bffFetch } from "@/lib/api/browser";
 import type { ActionFailure } from "@/types/result";
 import type {
   ReportExportType,
@@ -70,7 +71,7 @@ export function ExportButton({
 
     setLoading(true);
     try {
-      const response = await fetch(`${bffEndpoints.reports.export}?${params}`, {
+      const response = await bffFetch(`${bffEndpoints.reports.export}?${params}`, {
         cache: "no-store",
       });
 

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { bffEndpoints } from "@/config/api-endpoints";
+import { bffFetch } from "@/lib/api/browser";
 import type { ActionFailure } from "@/types/result";
 
 /** Reads the filename the backend chose, falling back to the invoice name. */
@@ -41,7 +42,7 @@ export function DownloadInvoicePdfButton({
   async function download() {
     setLoading(true);
     try {
-      const response = await fetch(bffEndpoints.invoices.pdf(invoiceId), {
+      const response = await bffFetch(bffEndpoints.invoices.pdf(invoiceId), {
         cache: "no-store",
       });
 

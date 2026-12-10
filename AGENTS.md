@@ -79,7 +79,7 @@ On failure the envelope is `success: false`, `data: null`, with a code in `error
 | 404  | `NOT_FOUND`             | resource not found (e.g. invoice)                                      |
 | 404  | `USER_NOT_FOUND`        | user not found                                                         |
 | 429  | `TOO_MANY_REQUESTS`     | per-IP rate limit on `send-otp` / `verify-otp`                         |
-| 429  | `ERROR_OTP_LOCKED`      | 5 failed OTP attempts from this IP; locked for 15 minutes            |
+| 429  | `ERROR_OTP_LOCKED`      | 5 failed OTP attempts from this IP; locked for 15 minutes              |
 | 500  | `INTERNAL_SERVER_ERROR` | server error                                                           |
 
 Validation example (400):
@@ -107,35 +107,44 @@ Validation example (400):
 - Login is OTP-based: `POST /auth/login/send-otp` → `POST /auth/login/verify-otp` → `data = { access, refresh }`; renew with `POST /auth/refresh` `{ refreshToken }`.
 - Roles: `SUPER_ADMIN`, `SELLER`, `ACCOUNTANT`, `USER`.
 
+#### Session renewal
+
+The refresh token **is** the session. The access token is short-lived (5 min by default), and its cookie's `maxAge` ends exactly at its `exp`, so the browser deletes it at expiry: _no access cookie_ is the normal state of a healthy session, never a sign-out. Only the backend refusing the refresh token ends a session.
+
+- `proxy.ts` renews on page/RSC requests, both when the access cookie is gone and when it is within 60 s of expiring, then rewrites both cookies before the render reads them. A 4xx from `/auth/refresh` clears both cookies and redirects to `/login?next=…`; a 5xx or network failure is not a verdict — the refresh cookie is kept so the next visit resumes on its own.
+- Browser calls go through `lib/api/browser.ts`: `bffFetch` retries a `401` once after a single-flight `POST /api/auth/refresh`, and `requestAction<T>` adds the `ActionResult` decoding. Never call `fetch` on a `/api` route directly from a component, or that call will fail while every other page still works.
+- `/api` is outside the proxy matcher, so XHR-only tabs are exactly why `bffFetch` exists. `/p/:token` never renews and never redirects.
+- Deleting a session cookie must repeat `path: "/"`; `ResponseCookies.delete(name)` alone only matches the current directory and leaves the real cookie behind.
+
 ### Endpoints
 
 `Access` lists the roles allowed; `any` = any authenticated user. Everything except the three `Auth` routes needs `Authorization: Bearer <token>`. A `200` always uses the success envelope; the payload under `data` is noted in parentheses.
 
-| Method | Path                              | Access                          | Request                                                             | Responses                                                          |
-| ------ | --------------------------------- | ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| POST   | `/auth/login/send-otp`            | public                          | `{ phoneNumber }` (≥10)                                             | 200 (`null`); 400; 401 `INVALID_CREDENTIALS`; 429; 500             |
+| Method | Path                              | Access                          | Request                                                             | Responses                                                                |
+| ------ | --------------------------------- | ------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| POST   | `/auth/login/send-otp`            | public                          | `{ phoneNumber }` (≥10)                                             | 200 (`null`); 400; 401 `INVALID_CREDENTIALS`; 429; 500                   |
 | POST   | `/auth/login/verify-otp`          | public                          | `{ phoneNumber (≥10), otp (6) }`                                    | 200 (`AuthTokens`); 400 `ERROR_OTP_INVALID`; 429 `ERROR_OTP_LOCKED`; 500 |
-| POST   | `/auth/refresh`                   | public                          | `{ refreshToken }`                                                  | 200 (`AuthTokens`); 400 `ERROR_TOKEN_REQUIRED`; 404; 500           |
-| GET    | `/users/find/me`                  | any                             | —                                                                   | 200 (`User`); 401; 404 `USER_NOT_FOUND`; 500                       |
-| GET    | `/users/find/one/{id}`            | SUPER_ADMIN, SELLER             | path `id`                                                           | 200 (`User`); 401; 403; 404 `USER_NOT_FOUND`; 500                  |
-| POST   | `/users/create`                   | SUPER_ADMIN                     | `UserInput`                                                         | 200 (`User`); 400; 401; 403; 500                                   |
-| PUT    | `/users/update/{id}`              | SUPER_ADMIN                     | path `id`; `UserInput`                                              | 200 (`User`); 400; 401; 403; 500                                   |
-| DELETE | `/users/remove/{id}`              | SUPER_ADMIN                     | path `id`                                                           | 200 (`null`); 401; 403; 404 `USER_NOT_FOUND`; 500                  |
-| GET    | `/users/roles`                    | any                             | —                                                                   | 200 (`Roles`); 401; 500                                            |
-| POST   | `/users/check-phone-unique`       | SUPER_ADMIN                     | `{ phoneNumber, excludeUserId? }`                                   | 200 (`{ exitingPhone }`); 400; 401; 403; 500                       |
-| POST   | `/users/check-nationalid-unique`  | SUPER_ADMIN                     | `{ nationalId (10), excludeUserId? }`                               | 200 (`{ exitingNationalId }`); 400; 401; 403; 500                  |
-| GET    | `/users/search`                   | SUPER_ADMIN, SELLER             | query `search?`, `page?`, `limit?`, `role?` (`user` \| `staff`)     | 200 (`{ result: User[], meta }`); 400; 401; 403; 500               |
-| POST   | `/invoice`                        | SUPER_ADMIN                     | `InvoiceInput`                                                      | 200 (`Invoice`); 400; 401; 403; 500                                |
-| GET    | `/invoice/find/one/{invoiceId}`   | SUPER_ADMIN, SELLER, ACCOUNTANT | path `invoiceId`                                                    | 200 (`Invoice`, populated); 400; 401; 403; 404 `NOT_FOUND`; 500    |
-| GET    | `/invoice/search`                 | SUPER_ADMIN, SELLER, ACCOUNTANT | query `search*`, `limit*`, `page*`, `fromDate?`, `toDate?`          | 200 (`{ result: Invoice[], meta }`); 400; 401; 403; 500            |
-| POST   | `/invoice/{invoiceId}/resend-sms` | SUPER_ADMIN, SELLER             | path `invoiceId`                                                    | 200 (`{ invoiceId, invoiceName, phone }`); 400; 401; 403; 404; 500 |
-| GET    | `/invoice/{invoiceId}/pdf`        | SUPER_ADMIN, SELLER, ACCOUNTANT | path `invoiceId`                                                    | 200 (`application/pdf` binary); 400; 401; 403; 404; 500            |
-| GET    | `/public/invoice/{token}`         | public                          | path `token` (20–100 chars, `[A-Za-z0-9_-]`)                        | 200 (`PublicInvoice`, censored); 400; 404 `NOT_FOUND`; 500         |
-| GET    | `/installments/search`            | SUPER_ADMIN                     | query `limit*`, `page*`, `fromDate?`, `toDate?`, `status?`, `user?` | 200 (`{ result: Installment[], meta }`); 400; 401; 403; 500        |
-| POST   | `/installments/paid`              | SUPER_ADMIN                     | `{ installmentId, paymentReceipt }`                                 | 200 (`InstallmentPaymentResult`); 400; 401; 403; 500               |
-| GET    | `/products/search`                | SUPER_ADMIN, SELLER, ACCOUNTANT | query `search?`, `page?`, `limit?` (name prefix / partial IMEI)     | 200 (`{ result: Product[], meta }`); 400; 401; 403; 500            |
-| POST   | `/file/send`                      | SUPER_ADMIN                     | multipart `file`                                                    | 200 (`{ filePath }`); 400; 401; 403                                |
-| POST   | `/file/delete`                    | SUPER_ADMIN                     | `{ filename }`                                                      | 200 (`null`); 400; 401; 403                                        |
+| POST   | `/auth/refresh`                   | public                          | `{ refreshToken }`                                                  | 200 (`AuthTokens`); 400 `ERROR_TOKEN_REQUIRED`; 404; 500                 |
+| GET    | `/users/find/me`                  | any                             | —                                                                   | 200 (`User`); 401; 404 `USER_NOT_FOUND`; 500                             |
+| GET    | `/users/find/one/{id}`            | SUPER_ADMIN, SELLER             | path `id`                                                           | 200 (`User`); 401; 403; 404 `USER_NOT_FOUND`; 500                        |
+| POST   | `/users/create`                   | SUPER_ADMIN                     | `UserInput`                                                         | 200 (`User`); 400; 401; 403; 500                                         |
+| PUT    | `/users/update/{id}`              | SUPER_ADMIN                     | path `id`; `UserInput`                                              | 200 (`User`); 400; 401; 403; 500                                         |
+| DELETE | `/users/remove/{id}`              | SUPER_ADMIN                     | path `id`                                                           | 200 (`null`); 401; 403; 404 `USER_NOT_FOUND`; 500                        |
+| GET    | `/users/roles`                    | any                             | —                                                                   | 200 (`Roles`); 401; 500                                                  |
+| POST   | `/users/check-phone-unique`       | SUPER_ADMIN                     | `{ phoneNumber, excludeUserId? }`                                   | 200 (`{ exitingPhone }`); 400; 401; 403; 500                             |
+| POST   | `/users/check-nationalid-unique`  | SUPER_ADMIN                     | `{ nationalId (10), excludeUserId? }`                               | 200 (`{ exitingNationalId }`); 400; 401; 403; 500                        |
+| GET    | `/users/search`                   | SUPER_ADMIN, SELLER             | query `search?`, `page?`, `limit?`, `role?` (`user` \| `staff`)     | 200 (`{ result: User[], meta }`); 400; 401; 403; 500                     |
+| POST   | `/invoice`                        | SUPER_ADMIN                     | `InvoiceInput`                                                      | 200 (`Invoice`); 400; 401; 403; 500                                      |
+| GET    | `/invoice/find/one/{invoiceId}`   | SUPER_ADMIN, SELLER, ACCOUNTANT | path `invoiceId`                                                    | 200 (`Invoice`, populated); 400; 401; 403; 404 `NOT_FOUND`; 500          |
+| GET    | `/invoice/search`                 | SUPER_ADMIN, SELLER, ACCOUNTANT | query `search*`, `limit*`, `page*`, `fromDate?`, `toDate?`          | 200 (`{ result: Invoice[], meta }`); 400; 401; 403; 500                  |
+| POST   | `/invoice/{invoiceId}/resend-sms` | SUPER_ADMIN, SELLER             | path `invoiceId`                                                    | 200 (`{ invoiceId, invoiceName, phone }`); 400; 401; 403; 404; 500       |
+| GET    | `/invoice/{invoiceId}/pdf`        | SUPER_ADMIN, SELLER, ACCOUNTANT | path `invoiceId`                                                    | 200 (`application/pdf` binary); 400; 401; 403; 404; 500                  |
+| GET    | `/public/invoice/{token}`         | public                          | path `token` (20–100 chars, `[A-Za-z0-9_-]`)                        | 200 (`PublicInvoice`, censored); 400; 404 `NOT_FOUND`; 500               |
+| GET    | `/installments/search`            | SUPER_ADMIN                     | query `limit*`, `page*`, `fromDate?`, `toDate?`, `status?`, `user?` | 200 (`{ result: Installment[], meta }`); 400; 401; 403; 500              |
+| POST   | `/installments/paid`              | SUPER_ADMIN                     | `{ installmentId, paymentReceipt }`                                 | 200 (`InstallmentPaymentResult`); 400; 401; 403; 500                     |
+| GET    | `/products/search`                | SUPER_ADMIN, SELLER, ACCOUNTANT | query `search?`, `page?`, `limit?` (name prefix / partial IMEI)     | 200 (`{ result: Product[], meta }`); 400; 401; 403; 500                  |
+| POST   | `/file/send`                      | SUPER_ADMIN                     | multipart `file`                                                    | 200 (`{ filePath }`); 400; 401; 403                                      |
+| POST   | `/file/delete`                    | SUPER_ADMIN                     | `{ filename }`                                                      | 200 (`null`); 400; 401; 403                                              |
 
 `*` = required.
 
