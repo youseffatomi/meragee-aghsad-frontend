@@ -39,11 +39,6 @@ export function ResendInvoiceSmsButton({
 
   return (
     <>
-      <Button type="button" variant="secondary" size="sm" onClick={() => setOpen(true)}>
-        <Send className="size-4" aria-hidden="true" />
-        ارسال مجدد لینک به مشتری
-      </Button>
-
       <ConfirmDialog
         open={open}
         onOpenChange={(next) => {

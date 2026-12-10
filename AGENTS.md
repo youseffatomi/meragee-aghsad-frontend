@@ -195,6 +195,7 @@ adds the component, so the inventory never drifts from the tree.
 | `Badge`            | `components/ui/badge.tsx`          | Semantic pill for a role or status.                         |
 | `Button`           | `components/ui/button.tsx`         | The single button primitive, with loading state.            |
 | `ConfirmDialog`    | `components/ui/confirm-dialog.tsx` | Native `<dialog>` yes/no confirmation.                      |
+| `CurrencyInput`    | `components/ui/currency-input.tsx` | Grouped amount input that stores a plain integer.           |
 | `JalaliDatePicker` | `components/ui/date-picker.tsx`    | Persian calendar picker that stores Gregorian `YYYY-MM-DD`. |
 | `EmptyState`       | `components/ui/empty-state.tsx`    | Shared "nothing here yet" block.                            |
 | `Field`            | `components/ui/field.tsx`          | Label, control wiring and error/hint as one unit.           |

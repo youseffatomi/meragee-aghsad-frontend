@@ -10,6 +10,7 @@ import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { CurrencyInput } from "@/components/ui/currency-input";
 import { Field } from "@/components/ui/field";
 import { ImageUploader } from "@/components/ui/image-uploader";
 import { Input } from "@/components/ui/input";
@@ -726,14 +727,15 @@ function StepProducts({
                   error={productErrors?.price?.message}
                 >
                   {(control) => (
-                    <Input
+                    <CurrencyInput
                       {...control}
-                      {...form.register(`products.${index}.price`, {
-                        setValueAs: numericValue,
-                      })}
-                      type="number"
-                      min={0}
-                      inputMode="numeric"
+                      value={product?.price ?? 0}
+                      onChange={(price) =>
+                        form.setValue(`products.${index}.price`, price, {
+                          shouldValidate: form.formState.isSubmitted,
+                          shouldDirty: true,
+                        })
+                      }
                       invalid={Boolean(productErrors?.price)}
                     />
                   )}
@@ -878,12 +880,15 @@ function StepInvoiceInfo({
           className="sm:col-span-2"
         >
           {(control) => (
-            <Input
+            <CurrencyInput
               {...control}
-              {...form.register("downPayment", { setValueAs: numericValue })}
-              type="number"
-              min={0}
-              inputMode="numeric"
+              value={values.downPayment ?? 0}
+              onChange={(downPayment) =>
+                form.setValue("downPayment", downPayment, {
+                  shouldValidate: form.formState.isSubmitted,
+                  shouldDirty: true,
+                })
+              }
               invalid={Boolean(errors.downPayment)}
             />
           )}
