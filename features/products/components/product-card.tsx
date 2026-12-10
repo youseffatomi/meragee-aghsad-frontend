@@ -71,7 +71,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h2 className="text-sm font-bold text-ink">{product.name}</h2>
+        <h2 className="text-left text-sm font-bold text-ink">{product.name}</h2>
 
         <p className="text-base font-black text-brand-700 tabular-nums">
           {formatNumber(product.price)}{" "}
