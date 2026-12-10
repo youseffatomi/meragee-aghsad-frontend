@@ -53,7 +53,7 @@ export function ProductCard({ product }: { product: Product }) {
               src={cover}
               alt={product.name}
               loading="lazy"
-              className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+              className="size-full h-50 object-contain transition-transform duration-200 group-hover:scale-[1.02]"
             />
           </button>
         ) : (
