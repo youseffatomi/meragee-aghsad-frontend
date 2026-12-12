@@ -41,7 +41,7 @@ export const navigation: readonly NavigationItem[] = [
     label: "مدیران",
     href: routes.staff.list,
     icon: "users",
-    permission: "users:read",
+    permission: "staff:view",
   },
   {
     label: "مشتریان",
@@ -97,7 +97,9 @@ export function visibleNavigation(
     .filter((item) => can(permissions, item.permission))
     .map((item) => ({
       ...item,
-      children: item.children?.filter((child) => can(permissions, child.permission)),
+      children: item.children?.filter((child) =>
+        can(permissions, child.permission),
+      ),
     }));
 }
 
@@ -110,7 +112,10 @@ export function visibleNavigation(
  * its own first menu entry, which keeps the "no access" page reachable for an
  * account granted nothing at all.
  */
-const LANDING_ORDER: readonly string[] = [routes.dashboard, routes.invoices.list];
+const LANDING_ORDER: readonly string[] = [
+  routes.dashboard,
+  routes.invoices.list,
+];
 
 export function landingPathFor(permissions: ReadonlySet<Permission>): string {
   const visible = visibleNavigation(permissions);
