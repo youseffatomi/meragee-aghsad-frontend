@@ -29,6 +29,7 @@ export const PERMISSIONS = [
   "installment:pay",
   "product:read",
   "report:read",
+  "report:download",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -36,6 +37,7 @@ export type Permission = (typeof PERMISSIONS)[number];
 const GRANTS: Record<Role, readonly Permission[]> = {
   SUPER_ADMIN: PERMISSIONS,
   SELLER: [
+    "dashboard:view",
     "users:read",
     "users:create",
     "invoice:read",
@@ -44,7 +46,13 @@ const GRANTS: Record<Role, readonly Permission[]> = {
     "product:read",
     "installment:read",
   ],
-  ACCOUNTANT: ["invoice:read", "product:read", "report:read"],
+  ACCOUNTANT: [
+    "dashboard:view",
+    "invoice:read",
+    "product:read",
+    "report:read",
+    "installment:read",
+  ],
   USER: [],
 };
 
@@ -54,16 +62,11 @@ export const STAFF_ROLES = ["SUPER_ADMIN", "SELLER", "ACCOUNTANT"] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export function isRole(value: unknown): value is Role {
-  return (
-    typeof value === "string" && (ROLES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (ROLES as readonly string[]).includes(value);
 }
 
 export function isStaffRole(value: unknown): value is StaffRole {
-  return (
-    typeof value === "string" &&
-    (STAFF_ROLES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (STAFF_ROLES as readonly string[]).includes(value);
 }
 
 export function permissionsFor(role: Role): ReadonlySet<Permission> {

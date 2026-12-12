@@ -35,6 +35,8 @@ import type {
   ReportInvoiceSort,
   TrendGranularity,
 } from "@/types/domain";
+import { can } from "@/config/permissions";
+import { getSession } from "@/lib/auth/session";
 
 export const metadata = { title: "گزارش مالی" };
 
@@ -129,6 +131,12 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
     ? `${routes.reports.financial}?${resetInvoiceQuery}`
     : routes.reports.financial;
 
+  const session = await getSession();
+
+  if (!session) return null;
+
+  const canExportReport = can(session.permissions, "report:download");
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -136,13 +144,15 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
           title="گزارش مالی"
           description="فاکتورها، پرداخت اقساط و مانده بدهی در بازهٔ انتخابی — همراه با خروجی CSV"
         />
-        <ExportButton
-          fromDate={fromDate}
-          toDate={toDate}
-          search={search}
-          status={status}
-          sort={sort}
-        />
+        {canExportReport ? (
+          <ExportButton
+            fromDate={fromDate}
+            toDate={toDate}
+            search={search}
+            status={status}
+            sort={sort}
+          />
+        ) : null}
       </div>
 
       <section
