@@ -17,7 +17,9 @@ import { PublicInstallmentsTable } from "./public-installments-table";
 export function PublicInvoiceDetail({ data }: { data: PublicInvoice }) {
   const { invoice, customer, products, installments, installmentsStatus } = data;
   const customerName = `${customer.name ?? ""} ${customer.lastName ?? ""}`.trim();
-  const remaining = Math.max(invoice.totalAmount - invoice.downPayment, 0);
+  const netAmount = invoice.netAmount ?? invoice.totalAmount;
+  const finalAmount = invoice.finalAmount ?? invoice.totalAmount;
+  const remaining = Math.max(finalAmount - invoice.downPayment, 0);
 
   return (
     <div className="flex flex-col gap-5">
@@ -52,9 +54,10 @@ export function PublicInvoiceDetail({ data }: { data: PublicInvoice }) {
         <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
           <Item label="تاریخ شروع" value={toPersianDigits(invoice.startDateJalali)} />
           <Item label="تعداد اقساط" value={toPersianDigits(invoice.installmentCount)} />
-          <Item label="مبلغ کل محصولات" value={formatNumber(invoice.totalAmount)} />
+          <Item label="مبلغ خالص" value={formatNumber(netAmount)} />
+          <Item label="مبلغ نهایی" value={formatNumber(finalAmount)} />
           <Item label="پیش‌پرداخت" value={formatNumber(invoice.downPayment)} />
-          <Item label="مبلغ باقی‌مانده" value={formatNumber(remaining)} />
+          <Item label="مبلغ باقی‌مانده (با احتساب سود)" value={formatNumber(remaining)} />
           <Item label="تاریخ ثبت" value={formatJalaliDate(invoice.createdAt)} />
         </dl>
       </section>

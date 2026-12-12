@@ -62,6 +62,10 @@ export type UserInvoice = {
   start_date_jalaly: string;
   products?: UserInvoiceProduct[] | null;
   installments?: UserInvoiceInstallment[] | null;
+  /** جمع قیمت محصولات (مبلغ خالص) */
+  netAmount?: number;
+  /** پیش‌پرداخت + (مبلغ قسط با سود × تعداد اقساط) */
+  finalAmount?: number;
   totalAmount?: number;
   installmentsStatus?: {
     pending: number;
@@ -108,6 +112,10 @@ export type PublicInvoice = {
     startDateJalali: string;
     installmentCount: number;
     downPayment: number;
+    /** جمع قیمت محصولات (مبلغ خالص) */
+    netAmount?: number;
+    /** پیش‌پرداخت + (مبلغ قسط با سود × تعداد اقساط) */
+    finalAmount?: number;
     totalAmount: number;
     createdAt: string;
   };
@@ -351,6 +359,10 @@ export type Invoice = {
   start_date: string;
   start_date_jalaly: string;
   installmentCount: number;
+  /** جمع قیمت محصولات (مبلغ خالص) */
+  netAmount?: number;
+  /** پیش‌پرداخت + (مبلغ قسط با سود × تعداد اقساط) */
+  finalAmount?: number;
   totalAmount?: number;
   installmentsStatus?: {
     pending: number;

@@ -9,6 +9,25 @@ import { formatNumber, toPersianDigits } from "@/lib/format/number";
 import type { UserInvoice } from "@/types/domain";
 import type { PaginationMeta } from "@/types/api";
 
+function netOf(invoice: UserInvoice): number | undefined {
+  if (typeof invoice.netAmount === "number") return invoice.netAmount;
+  if (typeof invoice.totalAmount === "number") return invoice.totalAmount;
+  if (Array.isArray(invoice.products) && invoice.products.length > 0) {
+    return invoice.products.reduce((sum, product) => sum + (product.price ?? 0), 0);
+  }
+  return undefined;
+}
+
+function finalOf(invoice: UserInvoice): number | undefined {
+  if (typeof invoice.finalAmount === "number") return invoice.finalAmount;
+  const installments = Array.isArray(invoice.installments) ? invoice.installments : [];
+  const first = installments.find((item) => typeof (item as { amountWithInterest?: number }).amountWithInterest === "number") as
+    | { amountWithInterest?: number }
+    | undefined;
+  if (!first || typeof first.amountWithInterest !== "number") return undefined;
+  return (invoice.downPayment ?? 0) + first.amountWithInterest * (invoice.installmentCount ?? installments.length ?? 0);
+}
+
 type UserInvoicesTableProps = {
   invoices: UserInvoice[];
   meta: PaginationMeta;
@@ -67,7 +86,10 @@ export function UserInvoicesTable({
                     پیش‌پرداخت
                   </th>
                   <th scope="col" className="pb-3 text-start font-medium">
-                    مبلغ کل
+                    مبلغ خالص
+                  </th>
+                  <th scope="col" className="pb-3 text-start font-medium">
+                    مبلغ نهایی
                   </th>
                   <th scope="col" className="pb-3 text-start font-medium">
                     وضعیت اقساط
@@ -96,9 +118,16 @@ export function UserInvoicesTable({
                       {formatNumber(invoice.downPayment ?? 0)}
                     </td>
                     <td className="py-3 pe-3 font-bold whitespace-nowrap text-ink tabular-nums">
-                      {invoice.totalAmount === undefined
-                        ? "—"
-                        : formatNumber(invoice.totalAmount)}
+                      {(() => {
+                        const value = netOf(invoice);
+                        return value === undefined ? "—" : formatNumber(value);
+                      })()}
+                    </td>
+                    <td className="py-3 pe-3 font-bold whitespace-nowrap text-ink tabular-nums">
+                      {(() => {
+                        const value = finalOf(invoice);
+                        return value === undefined ? "—" : formatNumber(value);
+                      })()}
                     </td>
                     <td className="py-3 whitespace-nowrap">
                       <div className="flex flex-wrap items-center gap-1">

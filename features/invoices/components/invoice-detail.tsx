@@ -9,9 +9,19 @@ import type { Installment, Invoice } from "@/types/domain";
 import { DownloadInvoicePdfButton } from "./download-invoice-pdf-button";
 import { ResendInvoiceSmsButton } from "./resend-invoice-sms-button";
 
-function totalOf(invoice: Invoice): number {
+function netOf(invoice: Invoice): number {
+  if (typeof invoice.netAmount === "number") return invoice.netAmount;
   if (typeof invoice.totalAmount === "number") return invoice.totalAmount;
   return (invoice.products ?? []).reduce((sum, product) => sum + (product.price ?? 0), 0);
+}
+
+function finalOf(invoice: Invoice): number {
+  if (typeof invoice.finalAmount === "number") return invoice.finalAmount;
+  const installments = invoice.installments ?? [];
+  const first = installments.find((item) => typeof item.amountWithInterest === "number");
+  const perInstallment = first?.amountWithInterest ?? 0;
+  const count = invoice.installmentCount ?? installments.length ?? 0;
+  return (invoice.downPayment ?? 0) + perInstallment * count;
 }
 
 /**
@@ -75,7 +85,8 @@ export function InvoiceDetail({
   const user = typeof invoice.user === "object" ? invoice.user : null;
   const products = invoice.products ?? [];
   const pledges = invoice.pledge ?? [];
-  const total = totalOf(invoice);
+  const netAmount = netOf(invoice);
+  const finalAmount = finalOf(invoice);
   const status = invoice.installmentsStatus;
 
   return (
@@ -128,11 +139,12 @@ export function InvoiceDetail({
             value={toPersianDigits(invoice.start_date_jalaly ?? invoice.start_date)}
           />
           <Item label="تعداد اقساط" value={toPersianDigits(invoice.installmentCount)} />
-          <Item label="مبلغ کل محصولات" value={formatNumber(total)} />
+          <Item label="مبلغ خالص" value={formatNumber(netAmount)} />
+          <Item label="مبلغ نهایی" value={formatNumber(finalAmount)} />
           <Item label="پیش‌پرداخت" value={formatNumber(invoice.downPayment)} />
           <Item
-            label="مبلغ باقی‌مانده"
-            value={formatNumber(Math.max(total - invoice.downPayment, 0))}
+            label="مبلغ باقی‌مانده (با احتساب سود)"
+            value={formatNumber(Math.max(finalAmount - (invoice.downPayment ?? 0), 0))}
           />
           <Item label="تاریخ ثبت" value={formatJalaliDate(invoice.createdAt)} />
         </dl>

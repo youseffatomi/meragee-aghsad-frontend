@@ -12,9 +12,19 @@ function customerName(invoice: Invoice): string {
   return `${invoice.user.name ?? ""} ${invoice.user.lastName ?? ""}`.trim() || "—";
 }
 
-function totalOf(invoice: Invoice): number {
+function netOf(invoice: Invoice): number {
+  if (typeof invoice.netAmount === "number") return invoice.netAmount;
   if (typeof invoice.totalAmount === "number") return invoice.totalAmount;
   return (invoice.products ?? []).reduce((sum, product) => sum + (product.price ?? 0), 0);
+}
+
+function finalOf(invoice: Invoice): number {
+  if (typeof invoice.finalAmount === "number") return invoice.finalAmount;
+  const installments = invoice.installments ?? [];
+  const first = installments.find((item) => typeof item.amountWithInterest === "number");
+  const perInstallment = first?.amountWithInterest ?? 0;
+  const count = invoice.installmentCount ?? installments.length ?? 0;
+  return (invoice.downPayment ?? 0) + perInstallment * count;
 }
 
 /** The invoice list. Each row links to the detail page that owns the installments. */
@@ -47,7 +57,10 @@ export function InvoicesTable({ invoices }: { invoices: Invoice[] }) {
               تعداد اقساط
             </th>
             <th scope="col" className="pb-3 text-start font-medium">
-              مبلغ کل (تومان)
+              مبلغ خالص (تومان)
+            </th>
+            <th scope="col" className="pb-3 text-start font-medium">
+              مبلغ نهایی (تومان)
             </th>
             <th scope="col" className="pb-3 text-start font-medium">
               وضعیت اقساط
@@ -79,7 +92,10 @@ export function InvoicesTable({ invoices }: { invoices: Invoice[] }) {
                 {toPersianDigits(invoice.installmentCount)}
               </td>
               <td className="py-3 pe-3 font-bold whitespace-nowrap text-ink tabular-nums">
-                {formatNumber(totalOf(invoice))}
+                {formatNumber(netOf(invoice))}
+              </td>
+              <td className="py-3 pe-3 font-bold whitespace-nowrap text-ink tabular-nums">
+                {formatNumber(finalOf(invoice))}
               </td>
               <td className="py-3 pe-3 whitespace-nowrap">
                 <div className="flex flex-wrap items-center gap-1">
