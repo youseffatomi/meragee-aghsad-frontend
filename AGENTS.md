@@ -127,8 +127,9 @@ The refresh token **is** the session. The access token is short-lived (5 min by 
 | POST   | `/auth/refresh`                   | public                          | `{ refreshToken }`                                                  | 200 (`AuthTokens`); 400 `ERROR_TOKEN_REQUIRED`; 404; 500                 |
 | GET    | `/users/find/me`                  | any                             | —                                                                   | 200 (`User`); 401; 404 `USER_NOT_FOUND`; 500                             |
 | GET    | `/users/find/one/{id}`            | SUPER_ADMIN, SELLER             | path `id`                                                           | 200 (`User`); 401; 403; 404 `USER_NOT_FOUND`; 500                        |
-| POST   | `/users/create`                   | SUPER_ADMIN                     | `UserInput`                                                         | 200 (`User`); 400; 401; 403; 500                                         |
+| POST   | `/users/create`                   | SUPER_ADMIN, SELLER             | `UserInput`                                                         | 200 (`User`); 400; 401; 403; 500                                         |
 | PUT    | `/users/update/{id}`              | SUPER_ADMIN                     | path `id`; `UserInput`                                              | 200 (`User`); 400; 401; 403; 500                                         |
+| PATCH  | `/users/{id}/role`                | SUPER_ADMIN                     | path `id`; `{ role }`                                               | 200 (`User`); 400 `ROLE_SELF_CHANGE`; 401; 403; 404; 409 `LAST_SUPER_ADMIN` |
 | DELETE | `/users/remove/{id}`              | SUPER_ADMIN                     | path `id`                                                           | 200 (`null`); 401; 403; 404 `USER_NOT_FOUND`; 500                        |
 | GET    | `/users/roles`                    | any                             | —                                                                   | 200 (`Roles`); 401; 500                                                  |
 | POST   | `/users/check-phone-unique`       | SUPER_ADMIN                     | `{ phoneNumber, excludeUserId? }`                                   | 200 (`{ exitingPhone }`); 400; 401; 403; 500                             |
@@ -213,6 +214,7 @@ adds the component, so the inventory never drifts from the tree.
 
 | Component           | Path                                                | Purpose                                                              |
 | ------------------- | --------------------------------------------------- | -------------------------------------------------------------------- |
+| `ChangeRoleDialog`  | `features/users/components/change-role-dialog.tsx`  | Role change action with a native dialog and confirmation.            |
 | `CreateUserWizard`  | `features/users/components/create-user-wizard.tsx`  | Four-step create flow with role, details, documents and review.      |
 | `DeleteUserButton`  | `features/users/components/delete-user-button.tsx`  | Delete action with a yes/no dialog.                                  |
 | `DocumentThumbnail` | `features/users/components/document-thumbnail.tsx`  | Clickable preview with an optional remove corner button.             |

@@ -1,5 +1,6 @@
 import { apiEndpoints } from "@/config/api-endpoints";
 import { messages } from "@/config/messages";
+import { creatableRolesFor } from "@/config/permissions";
 import { createUserSchema, toUserPayload } from "@/features/users/schemas";
 import { apiClient } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
@@ -17,9 +18,20 @@ import type { User } from "@/types/domain";
  * primary phone is checked — the secondary number is informational.
  */
 export const POST = routeHandler(async (request) => {
-  await requireApiPermission("users:create");
+  const session = await requireApiPermission("users:create");
 
   const body = await readJson(request, createUserSchema);
+
+  // The UI only offers a seller the customer role; enforce the same rule here so
+  // a hand-crafted request cannot assign a role the seller may not create.
+  if (!creatableRolesFor(session.user.role).includes(body.role)) {
+    throw new ApiError({
+      message: messages.errors.forbidden,
+      statusCode: 403,
+      errorCode: "FORBIDDEN",
+    });
+  }
+
   const { access } = await readSessionCookies();
 
   const [phone, nationalId] = await Promise.all([

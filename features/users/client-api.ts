@@ -3,7 +3,12 @@ import { filesApi } from "@/features/files/client-api";
 import { requestAction } from "@/lib/api/browser";
 import type { Paginated } from "@/types/api";
 import type { User } from "@/types/domain";
-import type { CheckUniqueInput, CreateUserInput, UpdateUserInput } from "./schemas";
+import type {
+  ChangeRoleInput,
+  CheckUniqueInput,
+  CreateUserInput,
+  UpdateUserInput,
+} from "./schemas";
 
 /**
  * The browser's view of the users feature.
@@ -23,6 +28,12 @@ export const usersApi = {
   update: (id: string, input: UpdateUserInput) =>
     requestAction<User>(bffEndpoints.users.one(id), {
       method: "PUT",
+      body: JSON.stringify(input),
+    }),
+
+  changeRole: (id: string, input: ChangeRoleInput) =>
+    requestAction<User>(bffEndpoints.users.changeRole(id), {
+      method: "PATCH",
       body: JSON.stringify(input),
     }),
 

@@ -63,14 +63,21 @@ export const createUserSchema = userInputSchema.extend({
 });
 
 /**
- * Role is chosen once, at creation; the edit schema deliberately has no `role`
- * key, so an update can never change it.
+ * The profile edit schema deliberately has no `role` key: a role change is a
+ * separate, confirmed action with its own endpoint (`PATCH /users/{id}/role`),
+ * never a side effect of saving the profile.
  */
 export const updateUserSchema = userInputSchema;
+
+/** The body of the dedicated role-change endpoint. */
+export const changeRoleSchema = z.object({
+  role: z.enum(ROLES),
+});
 
 export type UserInput = z.infer<typeof userInputSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type ChangeRoleInput = z.infer<typeof changeRoleSchema>;
 
 export const UNIQUE_FIELDS = ["phone", "nationalId"] as const;
 

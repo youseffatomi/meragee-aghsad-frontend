@@ -21,6 +21,7 @@ export const PERMISSIONS = [
   "users:read",
   "users:create",
   "users:update",
+  "users:change-role",
   "users:delete",
   "invoice:read",
   "invoice:create",
@@ -71,6 +72,17 @@ export function isStaffRole(value: unknown): value is StaffRole {
 
 export function permissionsFor(role: Role): ReadonlySet<Permission> {
   return new Set(GRANTS[role]);
+}
+
+/**
+ * The roles an account creator may assign.
+ *
+ * A seller creates customers, not colleagues: only `USER` is offered. Everyone
+ * else (in practice the super admin) can assign any role. This mirrors the
+ * panel's rule, not a backend constraint — the backend still owns enforcement.
+ */
+export function creatableRolesFor(role: Role): readonly Role[] {
+  return role === "SELLER" ? (["USER"] as const) : ROLES;
 }
 
 export function can(

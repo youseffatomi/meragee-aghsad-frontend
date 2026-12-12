@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { usersApi } from "../client-api";
 import { updateUserSchema, type UpdateUserInput } from "../schemas";
 import { useUniqueCheck } from "../use-unique-check";
+import { ChangeRoleDialog } from "./change-role-dialog";
 import { EditableField } from "./editable-field";
 import { RoleBadge } from "./role-badge";
 import { UniqueStatus } from "./unique-status";
@@ -72,7 +73,17 @@ const LTR_FIELDS: readonly FieldKey[] = [
   "guarantorContact",
 ];
 
-export function UserProfile({ user, canUpdate }: { user: User; canUpdate: boolean }) {
+export function UserProfile({
+  user,
+  canUpdate,
+  canChangeRole,
+  isSelf,
+}: {
+  user: User;
+  canUpdate: boolean;
+  canChangeRole: boolean;
+  isSelf: boolean;
+}) {
   const [initial, setInitial] = useState<Draft>(() => draftFromUser(user));
   const [draft, setDraft] = useState<Draft>(initial);
   const [editing, setEditing] = useState<Set<FieldKey>>(new Set());
@@ -355,7 +366,16 @@ export function UserProfile({ user, canUpdate }: { user: User; canUpdate: boolea
             برای ویرایش هر مقدار، روی آیکن مداد کنار آن بزنید.
           </p>
         </div>
-        <RoleBadge role={user.role} />
+        <div className="flex items-center gap-2">
+          <RoleBadge role={user.role} />
+          <ChangeRoleDialog
+            userId={user._id}
+            userName={`${user.name} ${user.lastName}`.trim()}
+            currentRole={user.role}
+            canChangeRole={canChangeRole}
+            isSelf={isSelf}
+          />
+        </div>
       </header>
 
       {formError ? (

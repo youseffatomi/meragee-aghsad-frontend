@@ -25,6 +25,9 @@ const ERROR_CODE_MESSAGES: Record<string, string> = {
   NOT_FOUND: messages.errors.notFound,
   USER_NOT_FOUND: messages.errors.notFound,
   USER_HAS_INVOICES: messages.errors.userHasInvoices,
+  ROLE_SELF_CHANGE: "نقش خودتان را نمی‌توانید تغییر دهید.",
+  LAST_SUPER_ADMIN:
+    "این حساب تنها مدیر ارشد سامانه است؛ ابتدا برای کاربر دیگری نقش مدیر ارشد تعیین کنید.",
   TOO_MANY_REQUESTS: "تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.",
   INTERNAL_SERVER_ERROR: "خطای داخلی سرور رخ داد. کمی بعد دوباره تلاش کنید.",
 };

@@ -19,6 +19,7 @@ export const apiEndpoints = {
     list: "/users/search",
     create: "/users/create",
     update: (id: string) => `/users/update/${encodeURIComponent(id)}`,
+    changeRole: (id: string) => `/users/${encodeURIComponent(id)}/role`,
     remove: (id: string) => `/users/remove/${encodeURIComponent(id)}`,
     roles: "/users/roles",
     checkPhoneUnique: "/users/check-phone-unique",
@@ -82,6 +83,7 @@ export const bffEndpoints = {
   users: {
     create: "/api/users",
     one: (id: string) => `/api/users/${encodeURIComponent(id)}`,
+    changeRole: (id: string) => `/api/users/${encodeURIComponent(id)}/role`,
     search: "/api/users/search",
     checkUnique: "/api/users/check-unique",
   },

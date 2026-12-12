@@ -91,7 +91,12 @@ export default async function UserPage({
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <UserProfile user={data} canUpdate={can(session.permissions, "users:update")} />
+        <UserProfile
+          user={data}
+          canUpdate={can(session.permissions, "users:update")}
+          canChangeRole={can(session.permissions, "users:change-role")}
+          isSelf={session.user.id === data._id}
+        />
 
         <UserDocuments documents={data.identityDocuments} />
       </div>

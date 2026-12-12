@@ -15,7 +15,7 @@ import { Lightbox } from "@/components/ui/lightbox";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { messages } from "@/config/messages";
-import { ROLES, type Role } from "@/config/permissions";
+import type { Role } from "@/config/permissions";
 import { routes } from "@/config/routes";
 import { validation } from "@/config/validation";
 import { fileSrc } from "@/lib/files/url";
@@ -80,8 +80,13 @@ const ROLE_HINTS: Record<Role, string> = {
   USER: "مشتری؛ صاحب فاکتور و اقساط",
 };
 
-export function CreateUserWizard() {
+export function CreateUserWizard({ allowedRoles }: { allowedRoles: readonly Role[] }) {
   const router = useRouter();
+  // A seller may only create customers; everyone else keeps the full list.
+  const defaultRole: Role = allowedRoles.includes("USER")
+    ? "USER"
+    : (allowedRoles[0] ?? "USER");
+  const roleLocked = allowedRoles.length === 1;
   const [step, setStep] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
   const [selectedDocument, setSelectedDocument] = useState<{
@@ -97,7 +102,7 @@ export function CreateUserWizard() {
   const form = useForm<CreateUserInput>({
     resolver: zodResolver(createUserSchema),
     defaultValues: {
-      role: "USER",
+      role: defaultRole,
       name: "",
       lastName: "",
       nationalId: "",
@@ -331,23 +336,37 @@ export function CreateUserWizard() {
               </p>
             </header>
 
-            <Field
-              id="role"
-              label="نقش"
-              required
-              error={errors.role?.message}
-              hint={ROLE_HINTS[values.role]}
-            >
-              {(control) => (
-                <Select {...control} {...form.register("role")}>
-                  {ROLES.map((role) => (
-                    <option key={role} value={role}>
-                      {messages.roles[role]}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
+            {roleLocked ? (
+              <Field id="role" label="نقش" hint="فروشنده فقط می‌تواند حساب مشتری بسازد.">
+                {(control) => (
+                  <div
+                    id={control.id}
+                    aria-describedby={control["aria-describedby"]}
+                    className="flex h-12 items-center rounded-field border border-line bg-surface-sunken px-4 text-sm text-ink"
+                  >
+                    {messages.roles[defaultRole]}
+                  </div>
+                )}
+              </Field>
+            ) : (
+              <Field
+                id="role"
+                label="نقش"
+                required
+                error={errors.role?.message}
+                hint={ROLE_HINTS[values.role]}
+              >
+                {(control) => (
+                  <Select {...control} {...form.register("role")}>
+                    {allowedRoles.map((role) => (
+                      <option key={role} value={role}>
+                        {messages.roles[role]}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            )}
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Field id="name" label="نام" required error={errors.name?.message}>
