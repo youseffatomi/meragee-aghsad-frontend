@@ -423,7 +423,7 @@ export type ReportSales = {
   financedPrincipal: number;
   interest: number;
   contractValue: number;
-  /** Sales net of interest: `grossSales - interest`, summed over the range. */
+  /** اصل مبلغ فاکتورهای بازه (جمع قیمت محصولات، بدون سود اقساط). */
   netAmount: number;
 };
 
@@ -492,6 +492,7 @@ export type ReportPrevious = {
   fromDate: string;
   toDate: string;
   grossSales: number;
+  contractValue: number;
   totalCollected: number;
   interest: number;
   totalOutstanding: number | null;

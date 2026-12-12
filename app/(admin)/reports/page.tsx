@@ -119,6 +119,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
   ]);
 
   const { sales, collections, receivables, penalties, previous } = summary;
+  // سود خالص = مبلغ کل فروش - مبلغ خالص (اصل مبلغ محصولات)
+  const profit = sales.contractValue - sales.grossSales;
+  const previousProfit = previous.contractValue - previous.grossSales;
 
   // "Clear filters" resets only the invoice-level filters; the date range and
   // granularity the operator chose stay put.
@@ -175,20 +178,20 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard
             label="مبلغ کل فروش"
-            value={formatNumber(sales.grossSales)}
+            value={formatNumber(sales.contractValue)}
             unit="تومان"
             hint={`${toPersianDigits(sales.invoiceCount)} فاکتور`}
             icon={<TrendingUp className="size-4" aria-hidden="true" />}
-            delta={change(sales.grossSales, previous.grossSales)}
+            delta={change(sales.contractValue, previous.contractValue)}
             tone="brand"
           />
           <KpiCard
             label="سود خالص"
-            value={formatNumber(sales.interest)}
+            value={formatNumber(profit)}
             unit="تومان"
             hint="جمع سود اقساط این فاکتورها"
             icon={<Percent className="size-4" aria-hidden="true" />}
-            delta={change(sales.interest, previous.interest)}
+            delta={change(profit, previousProfit)}
             tone="info"
           />
           <KpiCard
