@@ -77,12 +77,14 @@ export function InvoiceDetail({
   invoice,
   canPay,
   canView,
+  canRevert,
   canEdit,
   canDelete,
 }: {
   invoice: Invoice;
   canPay: boolean;
   canView: boolean;
+  canRevert: boolean;
   canEdit: boolean;
   canDelete: boolean;
 }) {
@@ -270,6 +272,7 @@ export function InvoiceDetail({
             installments={toInstallments(invoice)}
             canPay={canPay}
             canView={canView}
+            canRevert={canRevert}
             emptyMessage="برای این فاکتور قسطی ساخته نشده است."
           />
         </div>

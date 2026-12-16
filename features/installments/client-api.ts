@@ -22,6 +22,13 @@ export const installmentsApi = {
       body: JSON.stringify(input),
     }),
 
+  /** Reverts a paid installment to pending and clears its payment record. */
+  revert: (installmentId: string) =>
+    requestAction<Installment>(bffEndpoints.installments.revert, {
+      method: "POST",
+      body: JSON.stringify({ installmentId }),
+    }),
+
   /** Reads one installment with its receipt and payment note. */
   getOne: (installmentId: string) =>
     requestAction<Installment>(bffEndpoints.installments.one(installmentId), {

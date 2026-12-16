@@ -170,7 +170,7 @@ export function PayInstallmentDialog({
       onClick={(event) => {
         if (event.target === dialogRef.current && !pending) onOpenChange(false);
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-line bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-line bg-surface p-0 whitespace-normal text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
     >
       <div
         ref={setPortalTarget}

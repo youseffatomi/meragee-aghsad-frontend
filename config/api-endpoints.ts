@@ -41,6 +41,7 @@ export const apiEndpoints = {
   installments: {
     search: "/installments/search",
     pay: "/installments/paid",
+    revert: "/installments/revert",
     calculate: "/installments/calculate",
     one: (installmentId: string) => `/installments/${encodeURIComponent(installmentId)}`,
     update: (installmentId: string) =>
@@ -98,6 +99,7 @@ export const bffEndpoints = {
 
   installments: {
     pay: "/api/installments/pay",
+    revert: "/api/installments/revert",
     calculate: "/api/installments/calculate",
     one: (id: string) => `/api/installments/${encodeURIComponent(id)}`,
     update: (id: string) => `/api/installments/${encodeURIComponent(id)}`,

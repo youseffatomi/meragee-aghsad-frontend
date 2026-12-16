@@ -7,6 +7,7 @@ import { digitsOnly, formatNumber, toPersianDigits } from "@/lib/format/number";
 import { cn } from "@/lib/utils/cn";
 import type { Installment } from "@/types/domain";
 import { InstallmentStatusBadge } from "./installment-status-badge";
+import { CancelPaymentButton } from "./cancel-payment-button";
 import { PayInstallmentButton } from "./pay-installment-button";
 import { ViewInstallmentButton } from "./view-installment-button";
 
@@ -91,6 +92,7 @@ type InstallmentsTableProps = {
   installments: Installment[];
   canPay: boolean;
   canView: boolean;
+  canRevert: boolean;
   emptyMessage?: string;
 };
 
@@ -108,6 +110,7 @@ export function InstallmentsTable({
   installments,
   canPay,
   canView,
+  canRevert,
   emptyMessage = "قسطی با این فیلترها پیدا نشد.",
 }: InstallmentsTableProps) {
   if (installments.length === 0) {
@@ -169,6 +172,7 @@ export function InstallmentsTable({
             const phone = customerPhone(installment);
             const payable = installment.payableAmount ?? installment.amountWithInterest;
             const canPayThis = canPay && installment.status !== "paid";
+            const canRevertThis = canRevert && installment.status === "paid";
             const daysOverdue = installment.daysOverdue ?? 0;
             const waivedDays = installment.waivedLateDays ?? 0;
             const latePenalty = installment.latePenalty ?? 0;
@@ -272,6 +276,9 @@ export function InstallmentsTable({
                         installment={installment}
                         canEditDescription={canPay}
                       />
+                    ) : null}
+                    {canRevertThis ? (
+                      <CancelPaymentButton installment={installment} />
                     ) : null}
                     <InvoiceButton installment={installment} />
                   </div>

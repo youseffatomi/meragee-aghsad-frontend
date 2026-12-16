@@ -115,6 +115,7 @@ export default async function InstallmentsPage({
             installments={installments.result}
             canPay={can(session.permissions, "installment:pay")}
             canView={can(session.permissions, "installment:read")}
+            canRevert={can(session.permissions, "installment:revert")}
           />
         </div>
 

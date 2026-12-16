@@ -143,7 +143,7 @@ export function ViewInstallmentDialog({
         onClick={(event) => {
           if (event.target === dialogRef.current) onOpenChange(false);
         }}
-        className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-card border border-line bg-surface p-0 text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
+        className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-card border border-line bg-surface p-0 whitespace-normal text-ink shadow-panel backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]"
       >
         <div className="flex max-h-[85vh] flex-col gap-4 overflow-y-auto p-6">
           <div className="flex flex-col gap-1">

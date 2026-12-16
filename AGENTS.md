@@ -348,3 +348,12 @@ Before the final response, run one reporting pass. If candidates remain, from th
 - `components/ui/image-uploader.tsx` پراپ `persisted` گرفت تا تصاویر ذخیره‌شده از `uploads/` نمایش داده شوند و حذف فیزیکی‌شان به زمان ذخیره موکول شود.
 - `invoicesApi.update` + BFF `PUT /api/invoices/:id` + endpointهای `apiEndpoints.invoices.update` و `bffEndpoints.invoices.update`.
 - دسترسی `invoice:update` به `config/permissions.ts` (SUPER_ADMIN و SELLER) و مسیر `routes.invoices.edit` اضافه شد.
+
+## تغییرات اخیر (لغو پرداخت قسط)
+
+- `installment:revert` به `config/permissions.ts` اضافه شد (فقط SUPER_ADMIN).
+- `apiEndpoints.installments.revert` و `bffEndpoints.installments.revert` اضافه شدند؛ BFF جدید `app/api/installments/revert/route.ts` با `requireApiPermission("installment:revert")`.
+- `installmentsApi.revert(installmentId)` در `features/installments/client-api.ts`.
+- `CancelPaymentButton` + `CancelPaymentDialog` (`features/installments/components`): تأیید لغو پرداخت با هشدار پاک‌شدن رسید/توضیحات/بخشودگی (بدون فیلد ورودی اضافه).
+- `InstallmentsTable` پراپ `canRevert` گرفت و دکمهٔ «لغو پرداخت» را فقط برای قسط‌های `paid` نشان می‌دهد؛ در `app/(admin)/installments/page.tsx` و `invoice-detail.tsx` (و page فاکتور) از روی permission پاس داده می‌شود.
+- دیالوگ‌های ثبت پرداخت، مشاهدهٔ قسط و لغو پرداخت کلاس `whitespace-normal` گرفتند تا متنِ ارث‌بری‌شده از سلول `whitespace-nowrap` جدول بشکند و از کادر بیرون نزند.

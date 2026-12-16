@@ -29,6 +29,7 @@ export const PERMISSIONS = [
   "invoice:delete",
   "installment:read",
   "installment:pay",
+  "installment:revert",
   "product:read",
   "report:read",
   "report:download",
