@@ -311,7 +311,7 @@ export function CreateInvoiceWizard() {
             let clampMsg: string | null = null;
             if (waived != null && waived > fin.daysOverdue) {
               waived = fin.daysOverdue;
-              clampMsg = `??????? ?? ${toPersianDigits(fin.daysOverdue)} ??? (?????? ??????) ????? ??.`;
+              clampMsg = `بخشودگی به ${toPersianDigits(fin.daysOverdue)} روز (حداکثر دیرکرد) تنظیم شد.`;
             }
             setDecision(row.no, {
               loading: false,
