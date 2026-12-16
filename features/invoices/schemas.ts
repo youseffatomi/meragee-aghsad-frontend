@@ -16,19 +16,19 @@ const objectId = z.string().regex(/^[a-f0-9]{24}$/i, "مشتری را انتخا
 const jalaliInput = z.string().regex(/^\d{4}\/\d{2}\/\d{2}$/, "تاریخ معتبر نیست.");
 
 export const invoiceProductSchema = z.object({
-  name: z.string().trim().min(1, "نام محصول را وارد کنید."),
-  pictures: z.array(z.string().min(1)).min(1, "حداقل یک تصویر برای محصول لازم است."),
+  name: z.string().trim().min(1, "??? ????? ?? ???? ????."),
+  pictures: z.array(z.string().min(1)),
   price: z
-    .number({ error: "قیمت محصول را وارد کنید." })
-    .nonnegative("قیمت محصول نمی‌تواند منفی باشد."),
-  details: z.string().trim().min(1, "جزئیات محصول را وارد کنید."),
+    .number({ error: "???? ????? ?? ???? ????." })
+    .nonnegative("???? ????? ????????? ???? ????."),
+  details: z.string().trim(),
   imei: z.string().trim().optional(),
 });
 
 export const invoicePledgeSchema = z.object({
-  name: z.string().trim().min(1, "نام ضمانت را وارد کنید."),
-  picture: z.string().min(1, "تصویر ضمانت را اضافه کنید."),
-  details: z.string().trim().min(1, "جزئیات ضمانت را وارد کنید."),
+  name: z.string().trim().min(1, "??? ????? ?? ???? ????."),
+  picture: z.string().trim(),
+  details: z.string().trim(),
 });
 
 const jalaliDate = z

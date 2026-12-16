@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ImageOff, Package, ReceiptText } from "lucide-react";
+import { Package, ReceiptText } from "lucide-react";
 
 import { Lightbox } from "@/components/ui/lightbox";
 import { routes } from "@/config/routes";
@@ -57,9 +57,14 @@ export function ProductCard({ product }: { product: Product }) {
             />
           </button>
         ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 text-ink-muted">
-            <ImageOff className="size-8" aria-hidden="true" />
-            <span className="text-[11px]">بدون تصویر</span>
+          <div className="flex size-full items-center justify-center bg-surface-sunken p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/product-no-pic.png"
+              alt="بدون تصویر محصول"
+              loading="lazy"
+              className="size-full object-contain opacity-90"
+            />
           </div>
         )}
 

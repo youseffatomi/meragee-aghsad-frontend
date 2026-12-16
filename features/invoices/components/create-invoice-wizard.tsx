@@ -674,7 +674,7 @@ function StepProducts({
       <header>
         <h2 className="text-sm font-bold text-ink">محصولات</h2>
         <p className="mt-1 text-xs text-ink-muted">
-          هر محصول باید حداقل یک تصویر داشته باشد.
+          اطلاعات محصول را وارد کنید. افزودن تصویر و توضیحات اختیاری است.
         </p>
       </header>
       {errors.products?.message ? (
@@ -758,8 +758,7 @@ function StepProducts({
                 </Field>
                 <Field
                   id={`product-${index}-details`}
-                  label="جزئیات"
-                  required
+                  label="توضیحات (اختیاری)"
                   error={productErrors?.details?.message}
                   className="sm:col-span-2"
                 >
@@ -774,8 +773,8 @@ function StepProducts({
                 </Field>
               </div>
               <ImageUploader
-                label="تصاویر محصول"
-                description="می‌توانید چند تصویر اضافه کنید"
+                label="تصاویر محصول (اختیاری)"
+                description="در صورت عدم انتخاب، تصویر پیش‌فرض نمایش داده می‌شود"
                 multiple
                 compact
                 value={product?.pictures ?? []}
@@ -956,8 +955,7 @@ function StepPledges({
                 </Field>
                 <Field
                   id={`pledge-${index}-details`}
-                  label="جزئیات"
-                  required
+                  label="توضیحات (اختیاری)"
                   error={pledgeErrors?.details?.message}
                 >
                   {(control) => (
@@ -970,7 +968,8 @@ function StepPledges({
                 </Field>
               </div>
               <ImageUploader
-                label="تصویر ضمانت"
+                label="تصویر ضمانت (اختیاری)"
+                description="در صورت عدم انتخاب، تصویر پیش‌فرض نمایش داده می‌شود"
                 compact
                 value={pledge?.picture ? [pledge.picture] : []}
                 onChange={(next) =>

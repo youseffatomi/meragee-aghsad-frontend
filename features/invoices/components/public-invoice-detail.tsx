@@ -1,4 +1,4 @@
-import { ImageOff, Package } from "lucide-react";
+import { Package } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { fileSrc } from "@/lib/files/url";
@@ -83,18 +83,12 @@ export function PublicInvoiceDetail({ data }: { data: PublicInvoice }) {
                   className="flex flex-col overflow-hidden rounded-field border border-line bg-surface-sunken/40"
                 >
                   <div className="aspect-video bg-surface-muted">
-                    {picture ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={picture}
-                        alt={product.name}
-                        className="size-full object-cover"
-                      />
-                    ) : (
-                      <div className="grid size-full place-items-center text-ink-muted">
-                        <ImageOff className="size-6" aria-hidden="true" />
-                      </div>
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={picture ?? "/product-no-pic.png"}
+                      alt={picture ? product.name : "بدون تصویر محصول"}
+                      className={picture ? "size-full object-cover" : "size-full object-contain p-4 opacity-90"}
+                    />
                   </div>
 
                   <div className="flex flex-col gap-1 p-3">
