@@ -1,6 +1,6 @@
 import { bffEndpoints } from "@/config/api-endpoints";
 import { requestAction } from "@/lib/api/browser";
-import type { Invoice, InvoicePreview, ResendInvoiceSmsResult } from "@/types/domain";
+import type { Invoice, InvoicePreview } from "@/types/domain";
 import type { CreateInvoiceInput, InvoicePreviewInput } from "./schemas";
 
 export const invoicesApi = {
@@ -17,8 +17,9 @@ export const invoicesApi = {
       body: JSON.stringify(input),
     }),
 
-  resendSms: (id: string) =>
-    requestAction<ResendInvoiceSmsResult>(bffEndpoints.invoices.resendSms(id), {
-      method: "POST",
+
+  remove: (id: string) =>
+    requestAction<unknown>(bffEndpoints.invoices.remove(id), {
+      method: "DELETE",
     }),
 };

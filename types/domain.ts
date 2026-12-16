@@ -375,12 +375,6 @@ export type Invoice = {
   updatedAt?: string;
 };
 
-export type ResendInvoiceSmsResult = {
-  invoiceId: string;
-  invoiceName: string;
-  phone: string;
-};
-
 /** The customer projection populated on a product from `/products/search`. */
 export type ProductUserRef = {
   _id: string;

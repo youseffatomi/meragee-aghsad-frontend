@@ -5,7 +5,6 @@ import { ApiError } from "@/lib/api/errors";
 import { routeHandler } from "@/lib/api/route-handler";
 import { readSessionCookies } from "@/lib/auth/cookies";
 import { requireApiPermission } from "@/lib/auth/require-permission";
-import type { ResendInvoiceSmsResult } from "@/types/domain";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -21,16 +20,13 @@ async function readId(context: RouteContext): Promise<string> {
   return id;
 }
 
-/** Re-sends the invoice SMS link to the customer. */
-export const POST = routeHandler(async (_request, context: RouteContext) => {
-  await requireApiPermission("invoice:resend");
+export const DELETE = routeHandler(async (_request, context: RouteContext) => {
+  await requireApiPermission("invoice:delete");
 
   const id = await readId(context);
   const { access } = await readSessionCookies();
 
-  return apiClient.post<ResendInvoiceSmsResult>(
-    apiEndpoints.invoices.resendSms(id),
-    undefined,
-    { token: access },
-  );
+  return apiClient.delete<unknown>(apiEndpoints.invoices.remove(id), {
+    token: access,
+  });
 });

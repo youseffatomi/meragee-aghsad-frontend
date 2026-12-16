@@ -7,7 +7,7 @@ import { formatJalaliDate } from "@/lib/format/date";
 import { formatNumber, toPersianDigits } from "@/lib/format/number";
 import type { Installment, Invoice } from "@/types/domain";
 import { DownloadInvoicePdfButton } from "./download-invoice-pdf-button";
-import { ResendInvoiceSmsButton } from "./resend-invoice-sms-button";
+import { DeleteInvoiceButton } from "./delete-invoice-button";
 
 function netOf(invoice: Invoice): number {
   if (typeof invoice.netAmount === "number") return invoice.netAmount;
@@ -75,12 +75,12 @@ export function InvoiceDetail({
   invoice,
   canPay,
   canView,
-  canResend,
+  canDelete,
 }: {
   invoice: Invoice;
   canPay: boolean;
   canView: boolean;
-  canResend: boolean;
+  canDelete: boolean;
 }) {
   const user = typeof invoice.user === "object" ? invoice.user : null;
   const products = invoice.products ?? [];
@@ -94,8 +94,8 @@ export function InvoiceDetail({
       <div className="flex flex-wrap items-center gap-2">
         <DownloadInvoicePdfButton invoiceId={invoice._id} invoiceName={invoice.name} />
 
-        {canResend ? (
-          <ResendInvoiceSmsButton invoiceId={invoice._id} invoiceName={invoice.name} />
+        {canDelete ? (
+          <DeleteInvoiceButton invoiceId={invoice._id} invoiceName={invoice.name} />
         ) : null}
       </div>
 

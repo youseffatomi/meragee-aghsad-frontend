@@ -32,9 +32,8 @@ export const apiEndpoints = {
     preview: "/invoice/preview",
     one: (invoiceId: string) => `/invoice/find/one/${encodeURIComponent(invoiceId)}`,
     search: "/invoice/search",
-    resendSms: (invoiceId: string) =>
-      `/invoice/${encodeURIComponent(invoiceId)}/resend-sms`,
     pdf: (invoiceId: string) => `/invoice/${encodeURIComponent(invoiceId)}/pdf`,
+    remove: (invoiceId: string) => `/invoice/${encodeURIComponent(invoiceId)}`,
     public: (token: string) => `/public/invoice/${encodeURIComponent(token)}`,
   },
 
@@ -91,8 +90,8 @@ export const bffEndpoints = {
   invoices: {
     create: "/api/invoices",
     preview: "/api/invoices/preview",
-    resendSms: (id: string) => `/api/invoices/${encodeURIComponent(id)}/resend-sms`,
     pdf: (id: string) => `/api/invoices/${encodeURIComponent(id)}/pdf`,
+    remove: (id: string) => `/api/invoices/${encodeURIComponent(id)}`,
   },
 
   installments: {

@@ -329,3 +329,8 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Product notes (do not regress)
+
+- **حذف فاکتور (Frontend):** در صفحه جزئیات فاکتور دکمه «حذف فاکتور» وجود دارد و فقط برای کاربری که دسترسی `invoice:delete` دارد (سوپرادمین) نمایش داده می‌شود. قبل از حذف، مودال هشدار نمایش می‌دهد که تمام اطلاعات فاکتور و تمام اقساط مربوط به آن برای همیشه پاک می‌شود و این عملیات غیرقابل بازگشت است. برای تایید نهایی، کاربر باید دقیقاً کلمه `حذف` را تایپ کند؛ تا قبل از آن دکمه «حذف نهایی فاکتور» غیرفعال است.
+- **دکمه ارسال مجدد پیامک فاکتور:** دکمه/جریان «ارسال مجدد پیامک لینک فاکتور» (Resend SMS) از UI فرانت حذف شده است. این دکمه دوباره اضافه نشود مگر با درخواست صریح کاربر.

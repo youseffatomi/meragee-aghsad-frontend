@@ -23,6 +23,7 @@ type ConfirmDialogProps = {
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: "danger" | "primary";
+  confirmDisabled?: boolean;
   onConfirm: () => void | Promise<void>;
 };
 
@@ -35,6 +36,7 @@ export function ConfirmDialog({
   confirmLabel = "بله",
   cancelLabel = "خیر",
   tone = "danger",
+  confirmDisabled = false,
   onConfirm,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -92,6 +94,7 @@ export function ConfirmDialog({
           variant={tone === "danger" ? "danger" : "primary"}
           size="sm"
           isLoading={pending}
+          disabled={confirmDisabled}
           onClick={handleConfirm}
         >
           {confirmLabel}
