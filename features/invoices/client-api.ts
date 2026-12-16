@@ -17,6 +17,12 @@ export const invoicesApi = {
       body: JSON.stringify(input),
     }),
 
+  update: (id: string, input: CreateInvoiceInput) =>
+    requestAction<Invoice>(bffEndpoints.invoices.update(id), {
+      method: "PUT",
+      body: JSON.stringify(input),
+    }),
+
 
   remove: (id: string) =>
     requestAction<unknown>(bffEndpoints.invoices.remove(id), {

@@ -338,3 +338,13 @@ Before the final response, run one reporting pass. If candidates remain, from th
 ## نکات مهم (محصول/فاکتور و تصویر پیش‌فرض)
 - در فرم ایجاد فاکتور (`features/invoices`): تصویر و جزئیات محصول اختیاری شده‌اند؛ اگر تصویری انتخاب نشود، تصویر پیش‌فرض نمایش داده می‌شود. منطق و UI هر دو به این شکل است.
 - در صورت نبود تصویر محصول، از تصویر پیش‌فرض `/product-no-pic.png` (`public/product-no-pic.png`) استفاده می‌شود (هم در فاکتور و هم در صفحه محصولات/کارت محصول). این تصویر باید به‌عنوان fallback در همه‌جا در دسترس باشد.
+
+## تغییرات اخیر (ویرایش فاکتور)
+
+- صفحهٔ ویرایش `app/(admin)/invoices/[id]/edit/page.tsx` با `requirePermission("invoice:update")` و پر کردن ویزارد از فاکتور موجود.
+- `CreateInvoiceWizard` حالا prop اختیاری `invoice` می‌گیرد (حالت ویرایش)؛ مقادیر اولیه، مشتری انتخاب‌شده و تصاویر ذخیره‌شده از فاکتور بازیابی می‌شوند.
+- تشخیص تغییر مالی (قیمت محصول، پیش‌پرداخت، تاریخ شروع، تعداد اقساط) در کلاینت؛ در این حالت برنامهٔ اقساط بازمحاسبه می‌شود و پیش از ذخیره یک مودال هشدار اجباری نشان می‌دهد که «تمام اقساط فعلی پاک و با اقساط جدید جایگزین می‌شوند». تصمیم پرداخت استپ ۶ (تصمیم پرداخت) روی اقساط جدید اعمال می‌شود.
+- دکمهٔ «ویرایش فاکتور» در `features/invoices/components/invoice-detail.tsx` (فقط با دسترسی `invoice:update`).
+- `components/ui/image-uploader.tsx` پراپ `persisted` گرفت تا تصاویر ذخیره‌شده از `uploads/` نمایش داده شوند و حذف فیزیکی‌شان به زمان ذخیره موکول شود.
+- `invoicesApi.update` + BFF `PUT /api/invoices/:id` + endpointهای `apiEndpoints.invoices.update` و `bffEndpoints.invoices.update`.
+- دسترسی `invoice:update` به `config/permissions.ts` (SUPER_ADMIN و SELLER) و مسیر `routes.invoices.edit` اضافه شد.

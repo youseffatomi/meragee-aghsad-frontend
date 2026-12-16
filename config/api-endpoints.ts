@@ -31,6 +31,7 @@ export const apiEndpoints = {
     create: "/invoice",
     preview: "/invoice/preview",
     one: (invoiceId: string) => `/invoice/find/one/${encodeURIComponent(invoiceId)}`,
+    update: (invoiceId: string) => `/invoice/${encodeURIComponent(invoiceId)}`,
     search: "/invoice/search",
     pdf: (invoiceId: string) => `/invoice/${encodeURIComponent(invoiceId)}/pdf`,
     remove: (invoiceId: string) => `/invoice/${encodeURIComponent(invoiceId)}`,
@@ -90,6 +91,7 @@ export const bffEndpoints = {
   invoices: {
     create: "/api/invoices",
     preview: "/api/invoices/preview",
+    update: (id: string) => `/api/invoices/${encodeURIComponent(id)}`,
     pdf: (id: string) => `/api/invoices/${encodeURIComponent(id)}/pdf`,
     remove: (id: string) => `/api/invoices/${encodeURIComponent(id)}`,
   },

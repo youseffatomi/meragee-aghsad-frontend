@@ -1,7 +1,9 @@
-import { Package, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { Package, Pencil, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { InstallmentsTable } from "@/features/installments/components/installments-table";
+import { routes } from "@/config/routes";
 import { fileSrc } from "@/lib/files/url";
 import { formatJalaliDate } from "@/lib/format/date";
 import { formatNumber, toPersianDigits } from "@/lib/format/number";
@@ -75,11 +77,13 @@ export function InvoiceDetail({
   invoice,
   canPay,
   canView,
+  canEdit,
   canDelete,
 }: {
   invoice: Invoice;
   canPay: boolean;
   canView: boolean;
+  canEdit: boolean;
   canDelete: boolean;
 }) {
   const user = typeof invoice.user === "object" ? invoice.user : null;
@@ -93,6 +97,16 @@ export function InvoiceDetail({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2">
         <DownloadInvoicePdfButton invoiceId={invoice._id} invoiceName={invoice.name} />
+
+        {canEdit ? (
+          <Link
+            href={routes.invoices.edit(invoice._id)}
+            className="inline-flex h-9 items-center gap-2 rounded-field border border-line bg-surface px-4 text-xs font-medium text-ink transition-colors hover:bg-surface-sunken focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:outline-none"
+          >
+            <Pencil className="size-4" aria-hidden="true" />
+            ویرایش فاکتور
+          </Link>
+        ) : null}
 
         {canDelete ? (
           <DeleteInvoiceButton invoiceId={invoice._id} invoiceName={invoice.name} />

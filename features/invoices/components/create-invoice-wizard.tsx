@@ -10,6 +10,7 @@ import { toast } from "sonner";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { Field } from "@/components/ui/field";
 import { ImageUploader } from "@/components/ui/image-uploader";
@@ -29,6 +30,7 @@ import {
 import { digitsOnly, formatNumber, toPersianDigits } from "@/lib/format/number";
 import type {
   InstallmentFinancials,
+  Invoice,
   InvoicePreview,
   User,
 } from "@/types/domain";
@@ -83,6 +85,47 @@ function defaultValues(): CreateInvoiceInput {
   };
 }
 
+/** Maps a stored invoice back to the create-form shape (edit mode). */
+function inputFromInvoice(invoice: Invoice): CreateInvoiceInput {
+  const products: CreateInvoiceInput["products"] = (invoice.products ?? []).map(
+    (product) => ({
+      name: product.name ?? "",
+      pictures: product.pictures ?? [],
+      price: product.price ?? 0,
+      details: product.details ?? "",
+      imei: product.imei ?? "",
+    }),
+  );
+
+  return {
+    user: typeof invoice.user === "string" ? invoice.user : invoice.user._id,
+    products: products.length > 0 ? products : [emptyProduct()],
+    pledge: (invoice.pledge ?? []).map((pledge) => ({
+      name: pledge.name ?? "",
+      picture: pledge.picture ?? "",
+      details: pledge.details ?? "",
+    })),
+    downPayment: invoice.downPayment ?? 0,
+    start_date: invoice.start_date_jalaly ?? invoice.start_date ?? "",
+    installmentCount: invoice.installmentCount ?? 1,
+  };
+}
+
+function selectedUserFromInvoice(invoice: Invoice): User | null {
+  if (typeof invoice.user === "string") return null;
+
+  return {
+    _id: invoice.user._id,
+    name: invoice.user.name ?? "",
+    lastName: invoice.user.lastName ?? "",
+    nationalId: invoice.user.nationalId ?? "",
+    role: "USER",
+    phoneNumbers: {
+      primary: invoice.user.phoneNumbers?.primary ?? invoice.user.phone ?? "",
+    },
+  };
+}
+
 function stepForField(field: string): number {
   if (field === "user") return 0;
   if (field.startsWith("products")) return 1;
@@ -110,10 +153,37 @@ function previewKey(input: ReturnType<typeof previewInputFrom>) {
   return JSON.stringify(input);
 }
 
-export function CreateInvoiceWizard() {
+/**
+ * The fields that actually move the installment plan. Kept identical to the
+ * backend's `financialChanged` check so the warning modal and the rebuild agree:
+ * individual prices only matter through their total.
+ */
+function planKey(values: CreateInvoiceInput) {
+  const total = (values.products ?? []).reduce(
+    (sum, product) =>
+      sum + (Number.isFinite(product?.price) ? product.price : 0),
+    0,
+  );
+
+  return JSON.stringify({
+    total,
+    downPayment: Number(values.downPayment) || 0,
+    start_date: values.start_date || "",
+    installmentCount: Number(values.installmentCount) || 0,
+  });
+}
+
+export function CreateInvoiceWizard({ invoice }: { invoice?: Invoice }) {
   const router = useRouter();
+  const isEdit = Boolean(invoice);
+  const initialInput = useMemo(
+    () => (invoice ? inputFromInvoice(invoice) : defaultValues()),
+    [invoice],
+  );
   const [step, setStep] = useState(0);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<User | null>(() =>
+    invoice ? selectedUserFromInvoice(invoice) : null,
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [preview, setPreview] = useState<InvoicePreview | null>(null);
   const [previewKeyState, setPreviewKeyState] = useState<string | null>(null);
@@ -121,13 +191,17 @@ export function CreateInvoiceWizard() {
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [decisions, setDecisions] = useState<Record<number, DecisionDraft>>({});
   const [activeDecisionNo, setActiveDecisionNo] = useState<number | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [pendingPayload, setPendingPayload] =
+    useState<CreateInvoiceInput | null>(null);
   const previewAbort = useRef<AbortController | null>(null);
   const previewReq = useRef(0);
   const calcTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
 
   const form = useForm<CreateInvoiceInput>({
     resolver: zodResolver(invoiceInputSchema),
-    defaultValues: defaultValues(),
+    defaultValues: initialInput,
   });
 
   const productsArray = useFieldArray({
@@ -154,6 +228,27 @@ export function CreateInvoiceWizard() {
   const previewReady =
     Boolean(preview) && previewKeyState === currentPreviewKey;
   const today = todayJalaliInput();
+  const initialPreviewKey = useMemo(
+    () => planKey(initialInput),
+    [initialInput],
+  );
+  // Stored files of the original invoice: they must be rendered from `uploads/`,
+  // not the temp folder, and removing them is deferred to save-time reconciliation.
+  const persistedFiles = useMemo(() => {
+    if (!isEdit) return [];
+
+    const files: string[] = [];
+
+    for (const product of initialInput.products) {
+      files.push(...(product.pictures ?? []));
+    }
+
+    for (const pledge of initialInput.pledge) {
+      if (pledge.picture) files.push(pledge.picture);
+    }
+
+    return files;
+  }, [isEdit, initialInput]);
 
   const loadPreview = useCallback(
     async (input: ReturnType<typeof previewInputFrom>) => {
@@ -434,28 +529,12 @@ export function CreateInvoiceWizard() {
       }));
   }
 
-  async function onSubmit(formValues: CreateInvoiceInput) {
-    setFormError(null);
+  async function submitPayload(payload: CreateInvoiceInput): Promise<boolean> {
+    const result =
+      isEdit && invoice
+        ? await invoicesApi.update(invoice._id, payload)
+        : await invoicesApi.create(payload);
 
-    if (!previewReady || !preview) {
-      setStep(4);
-      setFormError("ابتدا برنامه اقساط را از ‌اند دریافت کنید.");
-      await loadPreview(previewInputFrom(formValues));
-      return;
-    }
-
-    if (validateDecisions()) {
-      setStep(5);
-      setFormError("لطفاً خطاهای تصمیم پرداخت را اصلاح کنید.");
-      return;
-    }
-
-    const payload = {
-      ...formValues,
-      installmentDecisions: buildInstallmentDecisions(),
-    };
-
-    const result = await invoicesApi.create(payload);
     if (!result.ok) {
       let targetStep = STEPS.length - 1;
       for (const { field, message } of result.fieldErrors) {
@@ -477,12 +556,76 @@ export function CreateInvoiceWizard() {
       }
       if (result.fieldErrors.length > 0) setStep(targetStep);
       setFormError(result.message);
+      return false;
+    }
+
+    if (isEdit) {
+      toast.success("تغییرات فاکتور ذخیره شد.");
+      router.replace(routes.invoices.one(result.data._id));
+      router.refresh();
+    } else {
+      toast.success("فاکتور ثبت شد و اقساط با تصمیم‌های پرداخت ساخته شدند.");
+      resetWizard();
+      router.replace(routes.invoices.one(result.data._id));
+    }
+
+    return true;
+  }
+
+  async function onSubmit(formValues: CreateInvoiceInput) {
+    setFormError(null);
+
+    // Creating always builds a plan; editing only when a financial field moved.
+    // Compare the submitted values, not the watched ones, to avoid a render lag.
+    const needsPlan = isEdit
+      ? planKey(formValues) !== initialPreviewKey
+      : true;
+
+    if (needsPlan) {
+      // Trust the preview only when it was built from exactly these values.
+      const submittedPreviewKey = previewKey(previewInputFrom(formValues));
+
+      if (!preview || previewKeyState !== submittedPreviewKey) {
+        setStep(4);
+        setFormError("ابتدا برنامه اقساط را از سرور دریافت کنید.");
+        await loadPreview(previewInputFrom(formValues));
+        return;
+      }
+
+      if (validateDecisions()) {
+        setStep(5);
+        setFormError("لطفاً خطاهای تصمیم پرداخت را اصلاح کنید.");
+        return;
+      }
+    }
+
+    const hasAnyDecision = Object.values(decisions).some(
+      (draft) => draft.paid || draft.waivedLateDays != null,
+    );
+
+    // Decisions only land on the rebuilt plan; without a financial change they
+    // would be silently dropped, so say so instead.
+    if (isEdit && !needsPlan && hasAnyDecision) {
+      setStep(5);
+      setFormError(
+        "برای اعمال تصمیم پرداخت روی اقساط، یکی از فیلدهای مالی (قیمت محصول، پیش‌پرداخت، تاریخ شروع یا تعداد اقساط) را تغییر دهید.",
+      );
       return;
     }
 
-    toast.success("فاکتور ثبت شد و اقساط با تصمیم‌های پرداخت ساخته شدند.");
-    resetWizard();
-    router.replace(routes.invoices.one(result.data._id));
+    const payload: CreateInvoiceInput = needsPlan
+      ? { ...formValues, installmentDecisions: buildInstallmentDecisions() }
+      : { ...formValues, installmentDecisions: [] };
+
+    // Editing the money wipes the old installments, so require an explicit yes.
+    if (isEdit && needsPlan) {
+      setConfirmError(null);
+      setPendingPayload(payload);
+      setConfirmOpen(true);
+      return;
+    }
+
+    await submitPayload(payload);
   }
 
   return (
@@ -513,6 +656,7 @@ export function CreateInvoiceWizard() {
             errors={errors}
             productsArray={productsArray}
             watchedProducts={watchedProducts}
+            persistedFiles={persistedFiles}
           />
         ) : null}
 
@@ -531,6 +675,7 @@ export function CreateInvoiceWizard() {
             errors={errors}
             pledgeArray={pledgeArray}
             watchedPledges={watchedPledges}
+            persistedFiles={persistedFiles}
           />
         ) : null}
 
@@ -586,8 +731,14 @@ export function CreateInvoiceWizard() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
           <Link
-            href={routes.invoices.list}
-            onClick={resetWizard}
+            href={
+              isEdit && invoice
+                ? routes.invoices.one(invoice._id)
+                : routes.invoices.list
+            }
+            onClick={() => {
+              if (!isEdit) resetWizard();
+            }}
             className="text-xs font-medium text-ink-muted transition-colors hover:text-ink"
           >
             انصراف
@@ -614,12 +765,59 @@ export function CreateInvoiceWizard() {
             ) : null}
             {step === STEPS.length - 1 ? (
               <Button type="submit" isLoading={isSubmitting}>
-                ثبت فاکتور
+                {isEdit ? "ذخیره تغییرات" : "ثبت فاکتور"}
               </Button>
             ) : null}
           </div>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          setConfirmOpen(open);
+          if (!open) {
+            setConfirmError(null);
+            setPendingPayload(null);
+          }
+        }}
+        title="جایگزینی اقساط فاکتور"
+        description={
+          <div className="space-y-3">
+            <p className="text-danger-text">
+              با ذخیره این تغییرات،{" "}
+              <strong className="font-bold text-ink">
+                تمام اقساط فعلی این فاکتور پاک می‌شوند
+              </strong>{" "}
+              و برنامهٔ اقساط جدید با مبالغ و سررسیدهای تازه جایگزین می‌شود.
+            </p>
+            <p>
+              تصمیم‌های پرداختی که در مرحله «تصمیم پرداخت» برای اقساط جدید
+              ثبت کرده‌اید روی برنامهٔ جدید اعمال می‌شود. پرداخت‌های قبلی حفظ
+              نمی‌شوند.
+            </p>
+            <p>این عملیات قابل بازگشت نیست.</p>
+          </div>
+        }
+        error={confirmError}
+        confirmLabel="تأیید و جایگزینی اقساط"
+        cancelLabel="انصراف"
+        tone="danger"
+        onConfirm={async () => {
+          if (!pendingPayload) return;
+
+          const ok = await submitPayload(pendingPayload);
+
+          if (ok) {
+            setConfirmOpen(false);
+            setPendingPayload(null);
+          } else {
+            setConfirmError(
+              "ذخیره تغییرات ناموفق بود. خطاها را بررسی و دوباره تلاش کنید.",
+            );
+          }
+        }}
+      />
     </div>
   );
 }
@@ -663,11 +861,13 @@ function StepProducts({
   errors,
   productsArray,
   watchedProducts,
+  persistedFiles,
 }: FormProps & {
   productsArray: ReturnType<
     typeof useFieldArray<CreateInvoiceInput, "products">
   >;
   watchedProducts: CreateInvoiceInput["products"];
+  persistedFiles: readonly string[];
 }) {
   return (
     <div className="flex flex-col gap-6">
@@ -777,6 +977,7 @@ function StepProducts({
                 description="در صورت عدم انتخاب، تصویر پیش‌فرض نمایش داده می‌شود"
                 multiple
                 compact
+                persisted={persistedFiles}
                 value={product?.pictures ?? []}
                 onChange={(next) =>
                   form.setValue(`products.${index}.pictures`, next, {
@@ -902,9 +1103,11 @@ function StepPledges({
   errors,
   pledgeArray,
   watchedPledges,
+  persistedFiles,
 }: FormProps & {
   pledgeArray: ReturnType<typeof useFieldArray<CreateInvoiceInput, "pledge">>;
   watchedPledges: CreateInvoiceInput["pledge"];
+  persistedFiles: readonly string[];
 }) {
   return (
     <div className="flex flex-col gap-6">
@@ -971,6 +1174,7 @@ function StepPledges({
                 label="تصویر ضمانت (اختیاری)"
                 description="در صورت عدم انتخاب، تصویر پیش‌فرض نمایش داده می‌شود"
                 compact
+                persisted={persistedFiles}
                 value={pledge?.picture ? [pledge.picture] : []}
                 onChange={(next) =>
                   form.setValue(`pledge.${index}.picture`, next[0] ?? "", {

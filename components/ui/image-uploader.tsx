@@ -16,6 +16,12 @@ type ImageUploaderProps = {
   multiple?: boolean;
   /** Smaller tiles and a tighter drop zone, for a side-by-side layout. */
   compact?: boolean;
+  /**
+   * Filenames that are already stored in `uploads/` (an edit of an existing
+   * record). They are shown and removed locally, without hitting the temp
+   * delete endpoint — the backend reconciles stored files on save.
+   */
+  persisted?: readonly string[];
   value: string[];
   onChange: (next: string[]) => void;
 };
@@ -33,6 +39,7 @@ export function ImageUploader({
   description,
   multiple = false,
   compact = false,
+  persisted = [],
   value,
   onChange,
 }: ImageUploaderProps) {
@@ -41,7 +48,11 @@ export function ImageUploader({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isPersisted = (filename: string) => persisted.includes(filename);
+
   async function requestDelete(filename: string) {
+    if (isPersisted(filename)) return;
+
     const result = await filesApi.remove(filename);
     if (!result.ok) toast.error(result.message);
   }
@@ -192,7 +203,7 @@ export function ImageUploader({
           )}
         >
           {value.map((filename, index) => {
-            const src = fileSrc(`temp/${filename}`);
+            const src = fileSrc(isPersisted(filename) ? filename : `temp/${filename}`);
 
             return src ? (
               <div

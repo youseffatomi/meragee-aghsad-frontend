@@ -30,6 +30,7 @@ export const routes = {
     list: "/invoices",
     create: "/invoices/create",
     one: (id: string) => `/invoices/${encodeURIComponent(id)}`,
+    edit: (id: string) => `/invoices/${encodeURIComponent(id)}/edit`,
     /**
      * The public, read-only invoice view. The path is deliberately short and
      * carries no invoice id: the token itself is the unguessable secret.
