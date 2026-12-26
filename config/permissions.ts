@@ -33,6 +33,7 @@ export const PERMISSIONS = [
   "product:read",
   "report:read",
   "report:download",
+  "sms:read",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

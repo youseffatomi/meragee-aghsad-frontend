@@ -67,6 +67,11 @@ export const apiEndpoints = {
     send: "/file/send",
     remove: "/file/delete",
   },
+
+  sms: {
+    credit: "/sms/credit",
+    logs: "/sms/logs",
+  },
 } as const;
 
 /**

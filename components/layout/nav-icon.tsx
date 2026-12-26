@@ -3,6 +3,7 @@ import {
   ChartColumn,
   FilePlus2,
   Home,
+  MessageSquareText,
   Package,
   ReceiptText,
   User,
@@ -30,6 +31,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   calendar: CalendarDays,
   package: Package,
   chart: ChartColumn,
+  sms: MessageSquareText,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

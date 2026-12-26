@@ -20,7 +20,8 @@ export type NavIconName =
   | "file-plus"
   | "calendar"
   | "package"
-  | "chart";
+  | "chart"
+  | "sms";
 
 export type NavigationItem = {
   label: string;
@@ -86,6 +87,12 @@ export const navigation: readonly NavigationItem[] = [
     href: routes.reports.financial,
     icon: "chart",
     permission: "report:read",
+  },
+  {
+    label: "لاگ پیامک‌ها",
+    href: routes.smsLogs,
+    icon: "sms",
+    permission: "sms:read",
   },
 ];
 

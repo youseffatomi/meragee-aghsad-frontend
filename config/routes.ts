@@ -49,6 +49,8 @@ export const routes = {
   reports: {
     financial: "/reports",
   },
+
+  smsLogs: "/sms-logs",
 } as const;
 
 /** The landing page after a successful login, and the fallback for unknown paths. */

@@ -1,5 +1,5 @@
 import type { Role } from "@/config/permissions";
-import type { Paginated } from "@/types/api";
+import type { Paginated, PaginationMeta } from "@/types/api";
 
 /**
  * Backend domain models, mirroring the schemas in the OpenAPI spec.
@@ -603,4 +603,29 @@ export type ReportProductRow = {
   share: number;
   totalPaid: number;
   totalOutstanding: number;
+};
+
+/** sms.ir credit balance, mirrored by `GET /api/v1/sms/credit`. */
+export type SmsCredit = {
+  credit: number;
+  fetchedAt: string;
+};
+
+/** One sent message exactly as returned by sms.ir report endpoints. */
+export type SmsLogItem = {
+  messageId: number;
+  mobile: number;
+  messageText: string;
+  /** Unix timestamp in seconds (UTC). */
+  sendDateTime: number;
+  lineNumber: number;
+  cost: number;
+  /** 1 delivered, 2 not delivered, 3/5 in telecom, 4 failed, 6 error, 7 blacklist. */
+  deliveryState: number;
+  deliveryDateTime?: number | null;
+};
+
+export type SmsLogsPage = {
+  items: SmsLogItem[];
+  meta: PaginationMeta;
 };

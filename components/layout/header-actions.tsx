@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
@@ -5,6 +6,7 @@ import { messages } from "@/config/messages";
 import { can } from "@/config/permissions";
 import { routes } from "@/config/routes";
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { SmsCreditBadge } from "@/features/sms/components/sms-credit-badge";
 import { getSession } from "@/lib/auth/session";
 import { cn } from "@/lib/utils/cn";
 
@@ -29,9 +31,23 @@ export async function HeaderActions() {
   if (!session) return null;
 
   const canCreateInvoice = can(session.permissions, "invoice:create");
+  const canReadSms = can(session.permissions, "sms:read");
 
   return (
     <div className="flex items-center gap-2.5">
+      {canReadSms ? (
+        <Suspense
+          fallback={
+            <span
+              aria-hidden="true"
+              className="h-9 w-24 animate-pulse rounded-full bg-surface-muted"
+            />
+          }
+        >
+          <SmsCreditBadge />
+        </Suspense>
+      ) : null}
+
       {canCreateInvoice ? (
         <>
           <span aria-hidden="true" className="hidden h-6 w-px bg-line sm:block" />
